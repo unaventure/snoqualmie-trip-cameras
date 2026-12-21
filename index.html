@@ -140,6 +140,20 @@
   }
   .stat-pill.open { border-color: rgba(34,197,94,.5); background: rgba(34,197,94,.12); color: #86efac; }
   .stat-pill.closed { border-color: rgba(239,68,68,.45); background: rgba(239,68,68,.12); color: #fecaca; }
+  .mtn-note p { margin: 0 0 .45rem; color: var(--text); }
+  .mtn-note p:last-child { margin-bottom: 0; }
+  .mtn-note .note-more { display: none; }
+  .mtn-note.expanded .note-more { display: block; }
+  .note-toggle {
+    margin-top: .45rem;
+    padding: .22rem .55rem;
+    font-size: .76rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--accent);
+    cursor: pointer;
+  }
   .mtn-note {
     font-size: .83rem;
     color: var(--muted);
@@ -548,25 +562,6 @@
 </header>
 
 <div class="wrap">
-  <!-- Live Pass Restrictions + NOAA Summit Weather -->
-  <section class="status-strip" aria-label="Pass conditions and weather">
-    <div class="panel" id="pass-panel">
-      <div class="panel-head">
-        <h2 class="panel-title">Snoqualmie Pass (I-90) · Live Conditions</h2>
-        <span class="panel-meta" id="pass-updated">Loading…</span>
-      </div>
-      <div id="pass-body">Loading WSDOT pass restrictions and I-90 travel times…</div>
-    </div>
-
-    <div class="panel" id="weather-panel">
-      <div class="panel-head">
-        <h2 class="panel-title">NOAA Summit Forecast (3,022 ft)</h2>
-        <span class="panel-meta" id="weather-updated">Loading…</span>
-      </div>
-      <div id="weather-body">Loading NOAA weather forecast and active NWS alerts…</div>
-    </div>
-  </section>
-
   <!-- Live Lifts Running Today, Snowfall & NWAC Avalanche Danger -->
   <section class="panel mountain-panel" id="mountain-panel" aria-label="Lifts running today and mountain status">
     <div class="panel-head">
@@ -590,6 +585,25 @@
       <button id="refresh" type="button" class="secondary" hidden>Refresh cameras</button>
     </form>
     <p id="status" role="status"></p>
+  </section>
+
+  <!-- Live Pass Restrictions + NOAA Summit Weather -->
+  <section class="status-strip" aria-label="Pass conditions and weather">
+    <div class="panel" id="pass-panel">
+      <div class="panel-head">
+        <h2 class="panel-title">Snoqualmie Pass (I-90) · Live Conditions</h2>
+        <span class="panel-meta" id="pass-updated">Loading…</span>
+      </div>
+      <div id="pass-body">Loading WSDOT pass restrictions and I-90 travel times…</div>
+    </div>
+
+    <div class="panel" id="weather-panel">
+      <div class="panel-head">
+        <h2 class="panel-title">NOAA Summit Forecast (3,022 ft)</h2>
+        <span class="panel-meta" id="weather-updated">Loading…</span>
+      </div>
+      <div id="weather-body">Loading NOAA weather forecast and active NWS alerts…</div>
+    </div>
   </section>
 
   <!-- Live Trip Checks Bar -->

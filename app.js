@@ -345,6 +345,30 @@ function renderPassPanel(data) {
   `;
 }
 
+function renderDailyNote(sr) {
+  let paras = Array.isArray(sr.dailyNoteParagraphs) && sr.dailyNoteParagraphs.length
+    ? sr.dailyNoteParagraphs
+    : String(sr.dailyNote || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  if (!paras.length) return '';
+  // Show the first paragraph(s) up to ~280 chars; the rest expands with a toggle.
+  let shown = 0;
+  let chars = 0;
+  while (shown < paras.length && (shown === 0 || chars < 120 || chars + paras[shown].length <= 520)) {
+    chars += paras[shown].length;
+    shown++;
+  }
+  const first = paras.slice(0, shown).map((p) => '<p>' + escapeHtml(p) + '</p>').join('');
+  const rest = paras.slice(shown);
+  if (!rest.length) return '<div class="mtn-note">' + first + '</div>';
+  return (
+    '<div class="mtn-note">' +
+    first +
+    '<div class="note-more">' + rest.map((p) => '<p>' + escapeHtml(p) + '</p>').join('') + '</div>' +
+    '<button type="button" class="note-toggle" aria-expanded="false">Read full report ▾</button>' +
+    '</div>'
+  );
+}
+
 function renderMountainPanel(data) {
   const sr = data?.summitReport;
   const nwac = data?.nwac;
@@ -403,7 +427,7 @@ function renderMountainPanel(data) {
       ${baseDepth ? `<span class="stat-pill">${baseDepth}</span>` : ""}
       ${nwacPill}
     </div>
-    ${sr.dailyNote ? `<div class="mtn-note">${escapeHtml(sr.dailyNote)}</div>` : ""}
+    ${renderDailyNote(sr)}
     <div class="area-tabs">${tabsHtml}</div>
     <div class="lifts-grid">${liftsHtml}</div>
     <div class="mtn-links">
@@ -413,6 +437,15 @@ function renderMountainPanel(data) {
     </div>
   `;
 
+  const noteToggle = mtnBodyEl.querySelector('.note-toggle');
+  if (noteToggle) {
+    noteToggle.addEventListener('click', () => {
+      const note = noteToggle.closest('.mtn-note');
+      const expanded = note.classList.toggle('expanded');
+      noteToggle.setAttribute('aria-expanded', String(expanded));
+      noteToggle.textContent = expanded ? 'Show less ▴' : 'Read full report ▾';
+    });
+  }
   mtnBodyEl.querySelectorAll("[data-lift-area]").forEach((btn) => {
     btn.addEventListener("click", () => {
       selectedLiftArea = btn.getAttribute("data-lift-area");
@@ -600,36 +633,81 @@ async function getRoute(start, dest) {
   };
 }
 
-async function fetchWsdotCameras(route, cumulative) {
+// Camera inventory kept from the last good same-origin load, so a refresh that
+// briefly fails never drops cameras.
+let cachedCameraInventory = null;
+
+async function loadCameraInventoryFromLiveJson() {
+  if (Array.isArray(liveData?.cameras) && liveData.cameras.length) {
+    cachedCameraInventory = liveData.cameras;
+    return cachedCameraInventory;
+  }
+  try {
+    const res = await fetch('data/live.json?_=' + Date.now(), { cache: 'no-store' });
+    if (res.ok) {
+      const j = await res.json();
+      if (liveData && !liveData.cameras) liveData.cameras = j.cameras;
+      if (Array.isArray(j.cameras) && j.cameras.length) {
+        cachedCameraInventory = j.cameras;
+        return cachedCameraInventory;
+      }
+    }
+  } catch {}
+  return cachedCameraInventory;
+}
+
+async function loadCameraInventoryFromArcGis(route) {
+  // Fallback only. The layer's fields are OBJECTID, CameraTitle, ImageURL,
+  // CompassDirection; asking for other fields makes ArcGIS return an error body.
   const box = routeBoundingBox(route, 0.04);
   const params = new URLSearchParams({
-    where: "1=1",
-    geometry: `${box.minLon},${box.minLat},${box.maxLon},${box.maxLat}`,
-    geometryType: "esriGeometryEnvelope",
-    inSR: "4326",
-    spatialRel: "esriSpatialRelIntersects",
-    outFields: "CameraTitle,ImageURL,CameraID,Latitude,Longitude",
-    outSR: "4326",
-    f: "json",
+    where: '1=1',
+    geometry: box.minLon + ',' + box.minLat + ',' + box.maxLon + ',' + box.maxLat,
+    geometryType: 'esriGeometryEnvelope',
+    inSR: '4326',
+    spatialRel: 'esriSpatialRelIntersects',
+    outFields: 'OBJECTID,CameraTitle,ImageURL,CompassDirection',
+    outSR: '4326',
+    f: 'json',
   });
-  const res = await fetch(WSDOT_CAMERAS_URL + "?" + params);
-  if (!res.ok) throw new Error("WSDOT camera query failed (" + res.status + ")");
+  const res = await fetch(WSDOT_CAMERAS_URL + '?' + params);
+  if (!res.ok) throw new Error('WSDOT camera query failed (' + res.status + ')');
   const data = await res.json();
+  if (data.error) throw new Error('WSDOT camera query error: ' + (data.error.message || data.error.code));
+  return (data.features || []).map((f) => ({
+    i: f.attributes?.OBJECTID,
+    t: f.attributes?.CameraTitle,
+    u: f.attributes?.ImageURL,
+    lat: f.geometry?.y,
+    lon: f.geometry?.x,
+    d: f.attributes?.CompassDirection,
+  }));
+}
+
+async function fetchWsdotCameras(route, cumulative) {
+  // Prefer the same-origin inventory in data/live.json (refreshed every 15 min):
+  // instant, and immune to CORS failures or Brave Shields blocking data.wsdot.wa.gov.
+  let inventory = await loadCameraInventoryFromLiveJson();
+  let source = 'live.json';
+  if (!inventory || !inventory.length) {
+    inventory = await loadCameraInventoryFromArcGis(route);
+    source = 'WSDOT ArcGIS';
+  }
 
   const all = [];
   const seen = new Set();
-  for (const f of data.features || []) {
-    const a = f.attributes || {};
-    const url = a.ImageURL;
+  for (const c of inventory || []) {
+    const url = c.u;
     if (!url || seen.has(url)) continue;
-    const lon = f.geometry?.x ?? a.Longitude;
-    const lat = f.geometry?.y ?? a.Latitude;
-    if (typeof lon !== "number" || typeof lat !== "number") continue;
+    const lat = Number(c.lat);
+    const lon = Number(c.lon);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
     seen.add(url);
     const hit = distanceToRoute(lon, lat, route, cumulative);
+    if (hit.distance > CAMERA_RADIUS_FALLBACKS_MI[CAMERA_RADIUS_FALLBACKS_MI.length - 1]) continue;
     all.push({
-      id: a.CameraID || url,
-      title: a.CameraTitle || "WSDOT Camera",
+      id: c.i ?? url,
+      title: c.t || 'WSDOT Camera',
       url,
       lon,
       lat,
@@ -638,6 +716,7 @@ async function fetchWsdotCameras(route, cumulative) {
     });
   }
 
+  // Tight 0.35 mi match first; widen only if fewer than 3 cameras match.
   let usedRadius = CAMERA_RADIUS_TIGHT_MI;
   let matched = all.filter((c) => c.distance <= usedRadius);
   if (matched.length < 3) {
@@ -648,7 +727,7 @@ async function fetchWsdotCameras(route, cumulative) {
     }
   }
   matched.sort((a, b) => a.along - b.along);
-  return { cameras: matched, usedRadius };
+  return { cameras: matched, usedRadius, source };
 }
 
 function classifyLiveAlert(a) {
@@ -1352,7 +1431,11 @@ async function runTrip(address, destKey) {
 
     setStatus("Loading WSDOT cameras, road alerts, and power outages along your route…");
     const [camResult, alerts] = await Promise.all([
-      fetchWsdotCameras(route.coordinates, cumulative),
+      fetchWsdotCameras(route.coordinates, cumulative).catch((err) => ({
+        cameras: [],
+        usedRadius: CAMERA_RADIUS_TIGHT_MI,
+        error: err?.message || String(err),
+      })),
       fetchRouteRoadAlerts(route.coordinates, cumulative),
     ]);
     const powerOutages = filterRoutePowerOutages(route.coordinates, cumulative);
@@ -1368,7 +1451,13 @@ async function runTrip(address, destKey) {
     if (toggleCoffeeEl.checked) loadCoffeeAndFoodLayer();
 
     refreshButton.hidden = false;
+    if (camResult.error) {
+      routeSectionEl.hidden = false;
+      routeCamsEl.innerHTML =
+        '<p class="alert-meta">Couldn’t load the WSDOT camera list right now. Try again in a minute.</p>';
+    }
     setStatus(
+      (camResult.error ? "Camera list unavailable right now. " : "") +
       `Found ${camResult.cameras.length} WSDOT cameras, ${alerts.length} road alert${alerts.length === 1 ? "" : "s"}, and ${powerOutages.length} nearby PSE outage${powerOutages.length === 1 ? "" : "s"} on your ${route.miles.toFixed(1)}-mile drive to ${dest.name}.`
     );
   } catch (err) {

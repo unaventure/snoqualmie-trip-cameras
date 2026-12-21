@@ -290,7 +290,25 @@ async function fetchSummitReport() {
     seasonIn: loc.snowSeasonTotal?.inches ?? null,
   }));
 
-  const commentText = stripHtml(data.comments?.comment?.[0]?.text || "");
+  const commentHtml = data.comments?.comment?.[0]?.text || "";
+  const commentParagraphs = String(commentHtml)
+    .replace(/<\s*br\s*\/?\s*>/gi, "\n")
+    .replace(/<\/\s*(p|div|li|h[1-6])\s*>/gi, "\n\n")
+    .replace(/<\s*li[^>]*>/gi, "\n• ")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&rsquo;|&#8217;/gi, "’")
+    .replace(/&lsquo;|&#8216;/gi, "‘")
+    .replace(/&ldquo;|&#8220;/gi, "“")
+    .replace(/&rdquo;|&#8221;/gi, "”")
+    .replace(/&ndash;|&#8211;/gi, "–")
+    .replace(/&mdash;|&#8212;/gi, "—")
+    .split(/\n\s*\n|\n/)
+    .map((p) => p.replace(/[ \t]+/g, " ").trim())
+    .filter(Boolean);
+  const commentText = commentParagraphs.join("\n\n");
 
   return {
     updatedAt: data.liftsUpdated || data.updated || null,
@@ -301,7 +319,8 @@ async function fetchSummitReport() {
     trailsOpen: rw.numTrailsOpen ?? 0,
     trailsTotal: rw.numTrailsTotal ?? 0,
     trailsGroomed: rw.numTrailsGroomed ?? 0,
-    dailyNote: commentText.length > 420 ? commentText.slice(0, 417) + "…" : commentText,
+    dailyNote: commentText,
+    dailyNoteParagraphs: commentParagraphs,
     snowLocations,
     areas,
   };
@@ -328,6 +347,45 @@ async function fetchNwacForecast() {
     startDate: p.start_date || null,
     endDate: p.end_date || null,
   };
+}
+
+async function fetchWsdotCameraInventory() {
+  // All statewide WSDOT cameras (~1,700), stored compactly so the browser can
+  // match cameras from same-origin data/live.json with no CORS or Shields issues.
+  // NOTE: this layer only has OBJECTID, CameraTitle, ImageURL, CompassDirection;
+  // requesting non-existent fields (e.g. CameraID) makes ArcGIS return an error.
+  const params = new URLSearchParams({
+    where: '1=1',
+    outFields: 'OBJECTID,CameraTitle,ImageURL,CompassDirection',
+    outSR: '4326',
+    f: 'json',
+  });
+  const data = await fetchJson(
+    'https://data.wsdot.wa.gov/arcgis/rest/services/TravelInformation/TravelInfoCamerasWeather/FeatureServer/0/query?' +
+      params,
+    25000
+  );
+  if (data.error) throw new Error('ArcGIS error: ' + (data.error.message || data.error.code));
+  const cams = [];
+  const seen = new Set();
+  for (const f of data.features || []) {
+    const a = f.attributes || {};
+    const lon = f.geometry?.x;
+    const lat = f.geometry?.y;
+    if (!a.ImageURL || seen.has(a.ImageURL)) continue;
+    if (typeof lon !== 'number' || typeof lat !== 'number') continue;
+    seen.add(a.ImageURL);
+    cams.push({
+      i: a.OBJECTID,
+      t: a.CameraTitle || 'WSDOT Camera',
+      u: a.ImageURL,
+      lat: Number(lat.toFixed(5)),
+      lon: Number(lon.toFixed(5)),
+      d: a.CompassDirection || '',
+    });
+  }
+  if (!cams.length) throw new Error('WSDOT camera inventory returned 0 cameras');
+  return cams;
 }
 
 async function resolveSummitYoutubeIds() {
@@ -372,7 +430,7 @@ async function main() {
     }
   };
 
-  const [pass, travelTimes, roadAlerts, pseOutages, summitReport, nwac, summitYoutubeIds] =
+  const [pass, travelTimes, roadAlerts, pseOutages, summitReport, nwac, summitYoutubeIds, cameras] =
     await Promise.all([
       wrap("wsdotPass", fetchPassDetails),
       wrap("wsdotTravelTimes", fetchTravelTimes),
@@ -381,7 +439,19 @@ async function main() {
       wrap("summitLifts", fetchSummitReport),
       wrap("nwac", fetchNwacForecast),
       wrap("summitWebcams", resolveSummitYoutubeIds),
+      wrap("wsdotCameras", fetchWsdotCameraInventory),
     ]);
+
+  let cameraList = cameras;
+  if (!cameraList) {
+    try {
+      const prev = JSON.parse(await readFile(OUT_FILE, "utf8"));
+      if (Array.isArray(prev.cameras) && prev.cameras.length) {
+        cameraList = prev.cameras;
+        sources.wsdotCameras.keptPrevious = true;
+      }
+    } catch {}
+  }
 
   const payload = {
     generatedAt: new Date().toISOString(),
@@ -393,13 +463,14 @@ async function main() {
     summitReport,
     nwac,
     summitYoutubeIds: summitYoutubeIds || {},
+    cameras: cameraList || [],
   };
 
   await mkdir(dirname(OUT_FILE), { recursive: true });
   await writeFile(OUT_FILE, JSON.stringify(payload) + "\n", "utf8");
 
   console.log(
-    `Wrote ${OUT_FILE}: pass=${Boolean(pass)}, travelTimes=${payload.travelTimes.length}, roadAlerts=${payload.roadAlerts.length}, pseCorridorOutages=${pseOutages?.corridorCount ?? 0}, summitLifts=${summitReport ? `${summitReport.liftsOpen}/${summitReport.liftsTotal}` : "null"}, nwac=${nwac?.danger ?? "null"}`
+    `Wrote ${OUT_FILE}: pass=${Boolean(pass)}, travelTimes=${payload.travelTimes.length}, roadAlerts=${payload.roadAlerts.length}, pseCorridorOutages=${pseOutages?.corridorCount ?? 0}, summitLifts=${summitReport ? `${summitReport.liftsOpen}/${summitReport.liftsTotal}` : "null"}, nwac=${nwac?.danger ?? "null"}, cameras=${payload.cameras.length}`
   );
 }
 
