@@ -121,7 +121,8 @@ async function fetchTravelTimes() {
   const all = await fetchJson(
     "https://wsdot.com/travel/real-time/service/api/GetTravelTimeInfo"
   );
-  const targetIds = new Set([114, 115, 5, 8, 73, 74]);
+  // Eastbound toward the pass + westbound return + North Bend <-> Ellensburg corridor.
+  const targetIds = new Set([114, 115, 5, 8, 73, 74, 93, 96, 83, 84]);
   return all
     .filter(
       (r) =>

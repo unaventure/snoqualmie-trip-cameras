@@ -109,6 +109,7 @@ const mtnBodyEl = document.getElementById("mtn-body");
 const nwacCardBodyEl = document.getElementById("nwac-card-body");
 
 const tripChecksEl = document.getElementById("trip-checks");
+const tripEtaEl = document.getElementById("trip-eta");
 const mapPanelEl = document.getElementById("map-panel");
 const mapHeadingEl = document.getElementById("map-heading");
 const modeRouteBtn = document.getElementById("mode-route");
@@ -1255,6 +1256,132 @@ function focusCameraCard(idx) {
 
 // ---------- Render Trip Checks, Alerts & Route Cameras ----------
 
+function formatDuration(min) {
+  const m = Math.max(0, Math.round(min));
+  const h = Math.floor(m / 60);
+  const r = m % 60;
+  if (!h) return m + ' min';
+  return h + ' hr' + (r ? ' ' + r + ' min' : '');
+}
+
+function formatClockPacific(date) {
+  try {
+    return date.toLocaleTimeString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit' });
+  } catch {
+    return date.toLocaleTimeString();
+  }
+}
+
+function roundTo5(min) {
+  return Math.round(min / 5) * 5;
+}
+
+// Point on the route closest to a reference coordinate, with miles along route.
+function nearestAlong(lon, lat, route, cumulative) {
+  return distanceToRoute(lon, lat, route, cumulative);
+}
+
+function renderTripEstimate(start, dest, route, cumulative, alerts) {
+  const normalMin = route.minutes;
+  const totalMi = cumulative[cumulative.length - 1];
+  const basis = [];
+  const notes = [];
+  let lowAdd = 0;
+  let highAdd = 0;
+
+  // Where does this route join and leave the WSDOT North Bend <-> Ellensburg corridor (I-90 ~MP 34 to ~MP 52 summit)?
+  const nb = nearestAlong(-121.7514, 47.4732, route.coordinates, cumulative); // I-90 Exit 34, North Bend
+  const summit = nearestAlong(-121.4207, 47.4243, route.coordinates, cumulative); // I-90 at Snoqualmie Summit MP 52
+  const eastside = nearestAlong(-122.0326, 47.5301, route.coordinates, cumulative); // I-90 at Front St, Issaquah
+  const onCorridor = nb.distance <= 1.0 && summit.distance <= 1.5;
+  const eastbound = onCorridor && nb.along < summit.along;
+
+  const tt = liveData?.travelTimes || [];
+  const corridor = tt.find((t) => (eastbound ? t.id === 114 : t.id === 115));
+  const pass = liveData?.pass;
+  const restrictionText = eastbound ? pass?.restrictionEastbound : pass?.restrictionWestbound;
+  const chainsRequired = /chains required/i.test(restrictionText || '');
+
+  if (onCorridor && corridor && corridor.currentMin != null && corridor.averageMin != null) {
+    const delay = Math.max(0, corridor.currentMin - corridor.averageMin);
+    if (delay >= 5) {
+      // Fraction of the measured corridor that lies between where the route joins it and the summit.
+      // Eastbound corridor: Exit 34 (MP ~34) to Ellensburg (MP ~109). Trip covers roughly MP 34 -> MP 52.
+      const corridorMi = corridor.distanceMiles || 75;
+      const tripCorridorMi = eastbound ? Math.max(0, summit.along - nb.along) : Math.max(0, nb.along - summit.along);
+      const share = Math.min(1, tripCorridorMi / corridorMi);
+      lowAdd = delay * share;
+      // When chains are required, most slowdowns and chain-up stops happen on the climb to the summit,
+      // so the upper estimate allows up to the full measured corridor delay.
+      highAdd = chainsRequired ? delay : Math.min(delay, delay * Math.max(share * 2, 0.5));
+      basis.push(
+        formatDuration(normalMin) + ' normal + WSDOT I-90 pass delay (+' + delay + ' min ' + corridor.route.replace(/ \((EB|WB)\)/, '') + ', ' + corridor.currentMin + ' vs ' + corridor.averageMin + ' min avg)'
+      );
+      notes.push(
+        'Your drive covers about ' + tripCorridorMi.toFixed(0) + ' of the ' + corridorMi.toFixed(0) + '-mile measured corridor up to the summit' +
+          (chainsRequired ? '; with chains required, the upper estimate allows for the full measured delay because slowdowns and chain-up stops cluster on the climb.' : '.')
+      );
+    } else {
+      basis.push(formatDuration(normalMin) + ' normal · WSDOT shows no significant delay on ' + corridor.route.replace(/ \((EB|WB)\)/, '') + ' (' + corridor.currentMin + ' vs ' + corridor.averageMin + ' min avg)');
+    }
+  } else {
+    basis.push(formatDuration(normalMin) + ' normal driving time from the route planner');
+    if (!onCorridor) notes.push('This route does not cross the WSDOT North Bend–Snoqualmie Summit corridor, so no pass delay was applied.');
+    else notes.push('WSDOT pass travel times are unavailable right now, so this is the normal drive time only.');
+  }
+
+  // Eastside I-90 approach delays (only if the route actually uses I-90 near Issaquah).
+  if (eastside.distance <= 0.6) {
+    const approach = tt
+      .filter((t) => [5, 74].includes(t.id))
+      .map((t) => Math.max(0, (t.currentMin ?? 0) - (t.averageMin ?? 0)));
+    const appDelay = approach.length ? Math.max(...approach) : 0;
+    if (appDelay >= 5) {
+      lowAdd += appDelay;
+      highAdd += appDelay;
+      basis.push('+ ' + appDelay + ' min Eastside I-90 delay near Issaquah');
+    }
+  }
+
+  // Incidents on the route add uncertainty.
+  const incidents = (alerts || []).filter((x) => x.isCrash || x.isClosure || x.roadClosed).length;
+  if (incidents) {
+    highAdd += 10 * incidents;
+    notes.push(incidents + ' crash/closure alert' + (incidents === 1 ? '' : 's') + ' on your route: added up to ' + 10 * incidents + ' min to the upper estimate.');
+  }
+  if (chainsRequired) notes.push('Chains required (' + (eastbound ? 'eastbound' : 'westbound') + '): allow extra time to chain up and drive slower.');
+
+  const hasRange = highAdd >= 3;
+  let timeText;
+  let arriveText;
+  const now = Date.now();
+  if (!hasRange) {
+    timeText = '~' + formatDuration(normalMin + lowAdd) + ' (normal conditions)';
+    arriveText = 'Est. arrival ~' + formatClockPacific(new Date(now + (normalMin + lowAdd) * 60000)) + ' if you leave now';
+  } else {
+    let lo = roundTo5(normalMin + lowAdd);
+    let hi = roundTo5(normalMin + Math.max(highAdd, lowAdd));
+    if (hi <= lo) hi = lo + 5;
+    timeText = '~' + formatDuration(lo) + ' – ' + formatDuration(hi);
+    arriveText =
+      'Est. arrival ~' + formatClockPacific(new Date(now + lo * 60000)) + ' – ' + formatClockPacific(new Date(now + hi * 60000)) + ' if you leave now';
+  }
+
+  const gmaps =
+    'https://www.google.com/maps/dir/?api=1&origin=' + start.lat.toFixed(6) + ',' + start.lon.toFixed(6) +
+    '&destination=' + dest.lat + ',' + dest.lon + '&travelmode=driving';
+
+  tripEtaEl.hidden = false;
+  tripEtaEl.innerHTML =
+    '<div class="panel-head"><h2 class="panel-title">Estimated Trip Time · ' + escapeHtml(dest.name) + '</h2>' +
+    '<span class="panel-meta">' + route.miles.toFixed(1) + ' mi · normal ' + formatDuration(normalMin) + '</span></div>' +
+    '<div class="eta-main"><span class="eta-time">' + escapeHtml(timeText) + '</span><span class="eta-arrive">' + escapeHtml(arriveText) + '</span></div>' +
+    '<p class="eta-basis">' + escapeHtml(basis.join(' ')) + '</p>' +
+    (notes.length ? '<p class="eta-note">' + escapeHtml(notes.join(' ')) + '</p>' : '') +
+    '<div class="eta-actions"><a class="eta-btn" href="' + escapeHtml(gmaps) + '" target="_blank" rel="noopener">Live turn-by-turn ETA in Google Maps ↗</a>' +
+    '<span class="eta-note">Estimate only, not live traffic on every road. Check WSDOT before leaving.</span></div>';
+}
+
 function renderTripChecks(alerts, powerOutages) {
   const crashes = alerts.filter((a) => a.isCrash);
   const closures = alerts.filter((a) => a.isClosure || a.roadClosed);
@@ -1443,6 +1570,7 @@ async function runTrip(address, destKey) {
 
     mapHeadingEl.textContent = `Trip to ${dest.name} · ${route.miles.toFixed(1)} mi (~${route.minutes} min free-flow)`;
     renderTripChecks(alerts, powerOutages);
+    renderTripEstimate(start, dest, { ...route, coordinates: route.coordinates }, cumulative, alerts);
     renderTripOnMap(start, dest, route.coordinates, camResult.cameras, alerts, powerOutages, stamp);
     renderAlertsList(alerts, powerOutages);
     renderRouteCameras(camResult.cameras, camResult.usedRadius, stamp);

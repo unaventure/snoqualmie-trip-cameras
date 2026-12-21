@@ -154,6 +154,15 @@
     color: var(--accent);
     cursor: pointer;
   }
+  .eta-panel { margin-bottom: 1rem; border-color: #2b6ca3; }
+  .eta-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem .8rem; margin: .15rem 0 .35rem; }
+  .eta-time { font-size: 1.7rem; font-weight: 800; letter-spacing: -.01em; }
+  .eta-arrive { font-size: .95rem; color: var(--accent); font-weight: 600; }
+  .eta-basis { font-size: .84rem; color: var(--text); margin: .2rem 0; }
+  .eta-note { font-size: .78rem; color: var(--muted); margin: .2rem 0 .55rem; }
+  .eta-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  .eta-btn { display: inline-block; padding: .45rem .75rem; border-radius: 8px; background: var(--accent-btn); border: 1px solid #2b6ca3; color: #fff; font-weight: 600; font-size: .84rem; }
+  .eta-btn:hover { text-decoration: none; background: var(--accent-btn-hover); }
   .mtn-note {
     font-size: .83rem;
     color: var(--muted);
@@ -586,6 +595,9 @@
     </form>
     <p id="status" role="status"></p>
   </section>
+
+  <!-- Estimated Trip Time -->
+  <section id="trip-eta" class="panel eta-panel" hidden aria-label="Estimated trip time" aria-live="polite"></section>
 
   <!-- Live Pass Restrictions + NOAA Summit Weather -->
   <section class="status-strip" aria-label="Pass conditions and weather">
