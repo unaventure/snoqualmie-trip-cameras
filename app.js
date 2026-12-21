@@ -2,11 +2,77 @@
 
 // Destinations at The Summit at Snoqualmie (lon, lat)
 const DESTINATIONS = {
-  central: { name: "Summit Central", lon: -121.4138, lat: 47.4204 },
-  west: { name: "Summit West", lon: -121.4275, lat: 47.4245 },
-  alpental: { name: "Alpental", lon: -121.4235, lat: 47.4435 },
-  east: { name: "Summit East / Hyak", lon: -121.3925, lat: 47.3935 },
+  central: { name: "Summit Central", lon: -121.4138, lat: 47.4204, zoom: 15 },
+  west: { name: "Summit West", lon: -121.4275, lat: 47.4245, zoom: 15 },
+  alpental: { name: "Alpental", lon: -121.4235, lat: 47.4435, zoom: 15 },
+  east: { name: "Summit East / Hyak", lon: -121.3925, lat: 47.3935, zoom: 15 },
+  silverfir: { name: "Silver Fir", lon: -121.4048, lat: 47.4126, zoom: 15 },
 };
+
+// Verified WSDOT I-90 Chain-Up Zones around Snoqualmie Pass
+const CHAIN_UP_ZONES = [
+  {
+    id: "eb34",
+    name: "I-90 EB Chain-Up (MP 34 · Edgewick)",
+    lat: 47.4795,
+    lon: -121.7418,
+    note: "Eastbound chain-up area east of North Bend when snow reaches lower elevations.",
+  },
+  {
+    id: "eb47",
+    name: "I-90 EB Chain-Up (MP 47 · Denny Creek)",
+    lat: 47.4067,
+    lon: -121.4848,
+    note: "Primary eastbound chain-up area ~5 miles west of Snoqualmie Summit.",
+  },
+  {
+    id: "wb56",
+    name: "I-90 WB Chain-Up (MP 56 · Gold Creek / Hyak)",
+    lat: 47.3869,
+    lon: -121.3679,
+    note: "Primary westbound chain-up area ~4 miles east of Snoqualmie Summit.",
+  },
+];
+
+// Verified Ski & Snowboard Rental Shops along Bellevue -> Issaquah -> North Bend -> Summit
+const RENTAL_SHOPS = [
+  {
+    id: "sturtevants-bellevue",
+    name: "Sturtevant’s (Christy Sports) — Bellevue",
+    address: "13131 NE 20th St, Bellevue, WA 98005",
+    lat: 47.62765,
+    lon: -122.16489,
+    note: "Full ski & snowboard rentals, boot fitting, and tuning near I-405 / SR 520.",
+    url: "https://www.christysports.com/store-locations/sturtevants.html",
+  },
+  {
+    id: "rei-issaquah",
+    name: "REI Issaquah — Ski & Board Shop",
+    address: "735 NW Gilman Blvd, Issaquah, WA 98027",
+    lat: 47.5415,
+    lon: -122.04812,
+    note: "Right off I-90 Exit 15 in Issaquah. Ski/board rentals, snowshoes, and tune shop.",
+    url: "https://www.rei.com/stores/issaquah/ski-snowboard-shop",
+  },
+  {
+    id: "pro-ski-north-bend",
+    name: "Pro Ski & Mountain Service — North Bend",
+    address: "112 W 2nd St, North Bend, WA 98045",
+    lat: 47.49597,
+    lon: -121.78534,
+    note: "Last local ski & backcountry gear/demo shop in North Bend right off I-90 Exit 31.",
+    url: "https://www.facebook.com/proskiservice",
+  },
+  {
+    id: "summit-rentals",
+    name: "The Summit at Snoqualmie — Base Rentals",
+    address: "1001 WA-906, Snoqualmie Pass, WA 98068",
+    lat: 47.4204,
+    lon: -121.4138,
+    note: "On-mountain ski & snowboard rental shops at Summit West, Summit Central, Silver Fir & Alpental. Reserve online ahead of weekends.",
+    url: "https://www.summitatsnoqualmie.com/rentals/ski-snowboard-rentals",
+  },
+];
 
 // Public WSDOT ArcGIS FeatureServers (no API key needed)
 const WSDOT_CAMERAS_URL =
@@ -38,13 +104,24 @@ const passUpdatedEl = document.getElementById("pass-updated");
 const passBodyEl = document.getElementById("pass-body");
 const weatherUpdatedEl = document.getElementById("weather-updated");
 const weatherBodyEl = document.getElementById("weather-body");
+const mtnUpdatedEl = document.getElementById("mtn-updated");
+const mtnBodyEl = document.getElementById("mtn-body");
+const nwacCardBodyEl = document.getElementById("nwac-card-body");
 
 const tripChecksEl = document.getElementById("trip-checks");
 const mapPanelEl = document.getElementById("map-panel");
 const mapHeadingEl = document.getElementById("map-heading");
+const modeRouteBtn = document.getElementById("mode-route");
+const modeMountainBtn = document.getElementById("mode-mountain");
+const mtnJumpsEl = document.getElementById("mtn-jumps");
 const toggleCamsEl = document.getElementById("toggle-cams");
 const toggleAlertsEl = document.getElementById("toggle-alerts");
 const togglePowerEl = document.getElementById("toggle-power");
+const toggleChainsEl = document.getElementById("toggle-chains");
+const toggleRentalsEl = document.getElementById("toggle-rentals");
+const toggleFuelEl = document.getElementById("toggle-fuel");
+const toggleCoffeeEl = document.getElementById("toggle-coffee");
+const poiStatusEl = document.getElementById("poi-status");
 
 const alertsSectionEl = document.getElementById("alerts-section");
 const alertsHeadingEl = document.getElementById("alerts-heading");
@@ -56,18 +133,34 @@ const routeHeadingEl = document.getElementById("route-heading");
 const routeHintEl = document.getElementById("route-hint");
 const routeCamsEl = document.getElementById("route-cams");
 const summitCamsEl = document.getElementById("summit-cams");
+const rentalsListEl = document.getElementById("rentals-list");
 
 // App state
 let liveData = null;
 let summitConfig = null;
+let selectedLiftArea = "central";
+let currentRoute = null; // { start, dest, coordinates, cumulative, bounds }
 let currentRouteCameras = [];
 let map = null;
+let osmBaseLayer = null;
+let topoBaseLayer = null;
+let pisteOverlayLayer = null;
 let routeLayer = null;
 let camLayer = null;
 let alertLayer = null;
 let powerLayer = null;
+let chainLayer = null;
+let rentalLayer = null;
+let fuelLayer = null;
+let coffeeLayer = null;
+let mapMode = "mountain";
+let fuelLoadedForBbox = null;
+let coffeeLoadedForBbox = null;
+
 const camMarkerByIndex = new Map();
 const alertMarkerById = new Map();
+const chainMarkerById = new Map();
+const rentalMarkerById = new Map();
 
 function setStatus(text, isError = false) {
   statusEl.textContent = text;
@@ -163,7 +256,7 @@ function distanceToRoute(lon, lat, route, cumulative) {
   return best;
 }
 
-function routeBoundingBox(route, padDeg = 0.06) {
+function routeBoundingBox(route, padDeg = 0.05) {
   let minLon = Infinity,
     maxLon = -Infinity,
     minLat = Infinity,
@@ -182,7 +275,7 @@ function routeBoundingBox(route, padDeg = 0.06) {
   };
 }
 
-// ---------- Pass Conditions & Live JSON ----------
+// ---------- Pass Conditions, Lifts & NWAC from data/live.json ----------
 
 async function loadLiveData() {
   try {
@@ -190,10 +283,15 @@ async function loadLiveData() {
     if (!res.ok) throw new Error("HTTP " + res.status);
     liveData = await res.json();
     renderPassPanel(liveData);
-  } catch (err) {
+    renderMountainPanel(liveData);
+    renderNwacCard(liveData);
+  } catch {
     passUpdatedEl.textContent = "Unavailable";
     passBodyEl.innerHTML =
       '<p class="alert-meta">Could not load cached WSDOT pass snapshot. Check the <a href="https://wsdot.com/travel/real-time/mountainpasses/snoqualmie" target="_blank" rel="noopener">official WSDOT Snoqualmie Pass page</a>.</p>';
+    mtnUpdatedEl.textContent = "Unavailable";
+    mtnBodyEl.innerHTML =
+      '<p class="alert-meta">Live lift status unavailable. <a href="https://www.summitatsnoqualmie.com/mountain-report" target="_blank" rel="noopener">Open Summit Mountain Report ↗</a></p>';
   }
 }
 
@@ -245,6 +343,91 @@ function renderPassPanel(data) {
     ${restrictionHtml}
     ${ttHtml}
   `;
+}
+
+function renderMountainPanel(data) {
+  const sr = data?.summitReport;
+  const nwac = data?.nwac;
+  if (!sr) {
+    mtnUpdatedEl.textContent = "Check official report";
+    mtnBodyEl.innerHTML =
+      '<p class="alert-meta">Live lift status feed could not be fetched automatically. <a href="https://www.summitatsnoqualmie.com/mountain-report" target="_blank" rel="noopener">Check Summit at Snoqualmie Lift Status ↗</a></p>';
+    return;
+  }
+
+  mtnUpdatedEl.textContent = sr.updatedAt ? "Updated " + formatPacificTime(sr.updatedAt) : "";
+
+  const liftsCls = sr.liftsOpen > 0 ? "open" : "closed";
+  const snowLoc = sr.snowLocations?.find((l) => /central|west|alpental/i.test(l.name)) || sr.snowLocations?.[0];
+  const snow24 = snowLoc?.snow24hIn != null ? `❄️ ${snowLoc.snow24hIn}&quot; / 24h (${snowLoc.name})` : "";
+  const baseDepth = snowLoc?.baseIn != null ? `Base: ${snowLoc.baseIn}&quot;` : "";
+
+  const nwacPill = nwac && nwac.danger
+    ? `<a class="stat-pill" style="border-color:${escapeHtml(nwac.color)};color:#fff" href="${escapeHtml(nwac.link)}" target="_blank" rel="noopener">⚠️ NWAC Avy: ${escapeHtml(nwac.danger.toUpperCase())} (${nwac.dangerLevel}/5) ↗</a>`
+    : `<a class="stat-pill" href="https://nwac.us/forecasts/avalanche/snoqualmie-pass" target="_blank" rel="noopener">⚠️ NWAC Avalanche Forecast ↗</a>`;
+
+  // Order areas with user's selected destination first
+  const destKey = destinationSelect.value || "central";
+  const areas = [...(sr.areas || [])];
+  areas.sort((a, b) => (a.id === destKey ? -1 : b.id === destKey ? 1 : 0));
+  if (!areas.some((a) => a.id === selectedLiftArea) && areas.length) {
+    selectedLiftArea = areas[0].id;
+  }
+
+  const activeArea = areas.find((a) => a.id === selectedLiftArea) || areas[0];
+  const tabsHtml = areas
+    .map(
+      (a) =>
+        `<button type="button" class="tab-btn ${a.id === activeArea?.id ? "active" : ""}" data-lift-area="${escapeHtml(a.id)}">${escapeHtml(a.name)} (${a.liftsOpen}/${a.liftsTotal})</button>`
+    )
+    .join("");
+
+  const liftsHtml = (activeArea?.lifts || [])
+    .map((l) => {
+      const st = (l.status || "Closed").toLowerCase();
+      const dotCls = st === "open" ? "open" : /hold|delay|sched/i.test(st) ? "hold" : "closed";
+      const hrs = l.openTime && l.closeTime ? ` · ${l.openTime}–${l.closeTime}` : "";
+      return `
+        <div class="lift-item">
+          <span><span class="lift-dot ${dotCls}"></span>${escapeHtml(l.name)}</span>
+          <span class="lift-status-txt">${escapeHtml(l.status)}${escapeHtml(hrs)}</span>
+        </div>`;
+    })
+    .join("");
+
+  mtnBodyEl.innerHTML = `
+    <div class="mtn-stats-row">
+      <span class="stat-pill ${liftsCls}">🚡 Lifts Open: ${sr.liftsOpen} / ${sr.liftsTotal}${sr.liftsOnHold ? " (" + sr.liftsOnHold + " on hold)" : ""}</span>
+      <span class="stat-pill">🎿 Trails Open: ${sr.trailsOpen} / ${sr.trailsTotal}</span>
+      ${snow24 ? `<span class="stat-pill">${snow24}</span>` : ""}
+      ${baseDepth ? `<span class="stat-pill">${baseDepth}</span>` : ""}
+      ${nwacPill}
+    </div>
+    ${sr.dailyNote ? `<div class="mtn-note">${escapeHtml(sr.dailyNote)}</div>` : ""}
+    <div class="area-tabs">${tabsHtml}</div>
+    <div class="lifts-grid">${liftsHtml}</div>
+    <div class="mtn-links">
+      <a href="https://www.summitatsnoqualmie.com/mountain-report" target="_blank" rel="noopener">Full Summit Snow &amp; Lift Report ↗</a>
+      <a href="https://www.summitatsnoqualmie.com/parking-guide" target="_blank" rel="noopener">Parking Rules &amp; Permits ↗</a>
+      <a href="https://www.summitatsnoqualmie.com/trail-maps" target="_blank" rel="noopener">Official Trail Maps ↗</a>
+    </div>
+  `;
+
+  mtnBodyEl.querySelectorAll("[data-lift-area]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      selectedLiftArea = btn.getAttribute("data-lift-area");
+      renderMountainPanel(liveData);
+    });
+  });
+}
+
+function renderNwacCard(data) {
+  const nwac = data?.nwac;
+  if (!nwac || !nwac.danger) {
+    nwacCardBodyEl.textContent = "Check the Northwest Avalanche Center (NWAC) Snoqualmie Pass forecast before heading into Alpental backcountry or sidecountry.";
+    return;
+  }
+  nwacCardBodyEl.innerHTML = `Current danger: <strong style="color:${escapeHtml(nwac.color)}">${escapeHtml(nwac.danger.toUpperCase())} (${nwac.dangerLevel}/5)</strong>. ${escapeHtml(nwac.travelAdvice || "")}`;
 }
 
 // ---------- NOAA Summit Weather & Active NWS Alerts ----------
@@ -311,10 +494,9 @@ function renderSummitCameras() {
 
   for (const cam of summitConfig.cameras) {
     const ytId = liveIds[cam.id] || cam.youtube_id;
-    const embedUrl =
-      cam.camstreamer_embed
-        ? cam.camstreamer_embed + "?autoplay=1&mute=1&playsinline=1"
-        : `https://www.youtube-nocookie.com/embed/${encodeURIComponent(ytId)}?autoplay=1&mute=1&playsinline=1`;
+    const embedUrl = cam.camstreamer_embed
+      ? cam.camstreamer_embed + "?autoplay=1&mute=1&playsinline=1"
+      : `https://www.youtube-nocookie.com/embed/${encodeURIComponent(ytId)}?autoplay=1&mute=1&playsinline=1`;
 
     const card = document.createElement("section");
     card.className = "cam";
@@ -346,6 +528,41 @@ function renderSummitCameras() {
     });
     summitCamsEl.appendChild(card);
   }
+}
+
+// ---------- Curated Ski Rentals Section ----------
+
+function renderRentalsSection() {
+  rentalsListEl.innerHTML = RENTAL_SHOPS.map(
+    (s) => `
+    <div class="ess-card">
+      <h4>${escapeHtml(s.name)}</h4>
+      <p>${escapeHtml(s.address)}</p>
+      <p>${escapeHtml(s.note)}</p>
+      <div style="display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.4rem">
+        <a class="mini-btn" href="${escapeHtml(s.url)}" target="_blank" rel="noopener">Shop &amp; Rentals ↗</a>
+        <button type="button" class="mini-btn" data-zoom-rental="${escapeHtml(s.id)}">Show on map</button>
+      </div>
+    </div>`
+  ).join("");
+
+  rentalsListEl.querySelectorAll("[data-zoom-rental]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.getAttribute("data-zoom-rental");
+      if (!toggleRentalsEl.checked) {
+        toggleRentalsEl.checked = true;
+        rentalLayer.addTo(map);
+      }
+      const m = rentalMarkerById.get(id);
+      if (m && map) {
+        mapPanelEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(() => {
+          map.setView(m.getLatLng(), 13, { animate: true });
+          m.openPopup();
+        }, 250);
+      }
+    });
+  });
 }
 
 // ---------- Geocoding, Routing, Cameras & Alerts ----------
@@ -421,7 +638,6 @@ async function fetchWsdotCameras(route, cumulative) {
     });
   }
 
-  // Tight 0.35 mi match first, widen only if fewer than 3 cameras found
   let usedRadius = CAMERA_RADIUS_TIGHT_MI;
   let matched = all.filter((c) => c.distance <= usedRadius);
   if (matched.length < 3) {
@@ -470,8 +686,6 @@ function classifyLiveAlert(a) {
 }
 
 async function fetchRouteRoadAlerts(route, cumulative) {
-  // Prefer live browser ArcGIS query so alerts are real-time for any WA route;
-  // fall back to data/live.json roadAlerts if ArcGIS is unreachable.
   let rawAlerts = null;
   try {
     const box = routeBoundingBox(route, 0.05);
@@ -560,39 +774,269 @@ function filterRoutePowerOutages(route, cumulative) {
   return matched;
 }
 
-// ---------- Interactive Leaflet Map ----------
+// ---------- On-Demand OSM Overpass Layers (Gas & EV / Coffee & Breakfast) ----------
 
-function ensureMap() {
-  mapPanelEl.hidden = false;
-  if (!map) {
-    map = L.map("trip-map", { scrollWheelZoom: false });
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-      maxZoom: 18,
-    }).addTo(map);
-    routeLayer = L.layerGroup().addTo(map);
-    camLayer = L.layerGroup().addTo(map);
-    alertLayer = L.layerGroup().addTo(map);
-    powerLayer = L.layerGroup().addTo(map);
-
-    toggleCamsEl.addEventListener("change", () => {
-      if (toggleCamsEl.checked) camLayer.addTo(map);
-      else map.removeLayer(camLayer);
-    });
-    toggleAlertsEl.addEventListener("change", () => {
-      if (toggleAlertsEl.checked) alertLayer.addTo(map);
-      else map.removeLayer(alertLayer);
-    });
-    togglePowerEl.addEventListener("change", () => {
-      if (togglePowerEl.checked) powerLayer.addTo(map);
-      else map.removeLayer(powerLayer);
-    });
+async function queryOverpass(query) {
+  const endpoints = [
+    "https://overpass-api.de/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
+  ];
+  for (const ep of endpoints) {
+    try {
+      const controller = new AbortController();
+      const t = setTimeout(() => controller.abort(), 12000);
+      const res = await fetch(ep, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: "data=" + encodeURIComponent(query),
+        signal: controller.signal,
+      });
+      clearTimeout(t);
+      if (!res.ok) continue;
+      const json = await res.json();
+      if (json && Array.isArray(json.elements)) return json.elements;
+    } catch {
+      // try next mirror
+    }
   }
-  setTimeout(() => map.invalidateSize(), 50);
+  throw new Error("Overpass busy");
 }
 
-function renderMap(start, dest, routeCoords, cameras, alerts, powerOutages, stamp) {
-  ensureMap();
+function getPoiBbox() {
+  if (currentRoute) {
+    const b = routeBoundingBox(currentRoute.coordinates, 0.03);
+    return {
+      s: b.minLat.toFixed(4),
+      w: b.minLon.toFixed(4),
+      n: b.maxLat.toFixed(4),
+      e: b.maxLon.toFixed(4),
+    };
+  }
+  // Default I-90 Issaquah -> Snoqualmie -> North Bend corridor before the pass
+  return { s: "47.46", w: "-122.08", n: "47.56", e: "-121.74" };
+}
+
+async function loadFuelAndEvLayer() {
+  const b = getPoiBbox();
+  const key = `${b.s},${b.w},${b.n},${b.e}`;
+  if (fuelLoadedForBbox === key) return;
+  poiStatusEl.textContent = "Loading Gas & EV stops…";
+  try {
+    const q = `[out:json][timeout:10];(node["amenity"="fuel"](${b.s},${b.w},${b.n},${b.e});node["amenity"="charging_station"](${b.s},${b.w},${b.n},${b.e}););out body 120;`;
+    const els = await queryOverpass(q);
+    fuelLayer.clearLayers();
+    let count = 0;
+    for (const el of els) {
+      if (typeof el.lat !== "number" || typeof el.lon !== "number") continue;
+      if (currentRoute) {
+        const hit = distanceToRoute(el.lon, el.lat, currentRoute.coordinates, currentRoute.cumulative);
+        if (hit.distance > 1.2) continue;
+      }
+      const isEv = el.tags?.amenity === "charging_station";
+      const name = el.tags?.name || el.tags?.brand || el.tags?.operator || (isEv ? "EV Charger" : "Gas Station");
+      const icon = L.divIcon({
+        className: "",
+        html: `<div class="poi-pin fuel" style="width:22px;height:22px">${isEv ? "🔌" : "⛽"}</div>`,
+        iconSize: [22, 22],
+        iconAnchor: [11, 11],
+      });
+      const sub = [el.tags?.brand, el.tags?.operator, el.tags?.["socket:tesla_supercharger"] ? "Tesla Supercharger" : ""]
+        .filter(Boolean)
+        .join(" · ");
+      L.marker([el.lat, el.lon], { icon })
+        .bindPopup(`<strong>${escapeHtml(name)}</strong><div class="alert-meta">${isEv ? "EV Charging" : "Gas Station"}${sub ? " · " + escapeHtml(sub) : ""}</div>`)
+        .addTo(fuelLayer);
+      count++;
+    }
+    fuelLoadedForBbox = key;
+    poiStatusEl.textContent = `Loaded ${count} Gas & EV stops (OSM)`;
+  } catch {
+    poiStatusEl.textContent = "OSM Overpass busy — retry in a moment (last major gas/EV: Issaquah Exit 15 & North Bend Exit 31/32)";
+  }
+}
+
+async function loadCoffeeAndFoodLayer() {
+  const b = getPoiBbox();
+  const key = `${b.s},${b.w},${b.n},${b.e}`;
+  if (coffeeLoadedForBbox === key) return;
+  poiStatusEl.textContent = "Loading Coffee & Breakfast stops…";
+  try {
+    const q = `[out:json][timeout:10];(node["amenity"="cafe"](${b.s},${b.w},${b.n},${b.e});node["shop"="coffee"](${b.s},${b.w},${b.n},${b.e});node["shop"="bakery"](${b.s},${b.w},${b.n},${b.e}););out body 120;`;
+    const els = await queryOverpass(q);
+    coffeeLayer.clearLayers();
+    let count = 0;
+    for (const el of els) {
+      if (typeof el.lat !== "number" || typeof el.lon !== "number") continue;
+      if (currentRoute) {
+        const hit = distanceToRoute(el.lon, el.lat, currentRoute.coordinates, currentRoute.cumulative);
+        if (hit.distance > 1.2) continue;
+      }
+      const name = el.tags?.name || "Coffee / Bakery";
+      const icon = L.divIcon({
+        className: "",
+        html: `<div class="poi-pin coffee" style="width:22px;height:22px">☕</div>`,
+        iconSize: [22, 22],
+        iconAnchor: [11, 11],
+      });
+      const hours = el.tags?.opening_hours ? `<div class="alert-meta">Hours: ${escapeHtml(el.tags.opening_hours)}</div>` : "";
+      L.marker([el.lat, el.lon], { icon })
+        .bindPopup(`<strong>${escapeHtml(name)}</strong><div class="alert-meta">${escapeHtml(el.tags?.cuisine || el.tags?.amenity || el.tags?.shop || "Coffee / Food")}</div>${hours}`)
+        .addTo(coffeeLayer);
+      count++;
+    }
+    coffeeLoadedForBbox = key;
+    poiStatusEl.textContent = `Loaded ${count} Coffee & Bakery stops (OSM)`;
+  } catch {
+    poiStatusEl.textContent = "OSM Overpass busy — retry in a moment";
+  }
+}
+
+// ---------- Interactive Leaflet Map (Trip Route + Snoqualmie Mountain Trail Map) ----------
+
+function initMap() {
+  map = L.map("trip-map", { scrollWheelZoom: false }).setView([47.4204, -121.4138], 13);
+
+  osmBaseLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    maxZoom: 18,
+  });
+
+  topoBaseLayer = L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {
+    attribution:
+      'Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>, SRTM | Style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a>',
+    maxZoom: 17,
+  });
+
+  pisteOverlayLayer = L.tileLayer("https://tiles.opensnowmap.org/pistes/{z}/{x}/{y}.png", {
+    attribution: 'Ski pistes &amp; lifts: &copy; <a href="https://www.opensnowmap.org">OpenSnowMap</a>',
+    maxZoom: 18,
+    opacity: 0.92,
+  });
+
+  routeLayer = L.layerGroup().addTo(map);
+  camLayer = L.layerGroup().addTo(map);
+  alertLayer = L.layerGroup().addTo(map);
+  powerLayer = L.layerGroup().addTo(map);
+  chainLayer = L.layerGroup().addTo(map);
+  rentalLayer = L.layerGroup();
+  fuelLayer = L.layerGroup();
+  coffeeLayer = L.layerGroup();
+
+  // Populate Chain-Up Zones
+  for (const z of CHAIN_UP_ZONES) {
+    const icon = L.divIcon({
+      className: "",
+      html: `<div class="poi-pin chain" style="width:24px;height:24px">⛓</div>`,
+      iconSize: [24, 24],
+      iconAnchor: [12, 12],
+    });
+    const m = L.marker([z.lat, z.lon], { icon })
+      .bindPopup(`<strong>${escapeHtml(z.name)}</strong><div class="alert-meta">${escapeHtml(z.note)}</div>`)
+      .addTo(chainLayer);
+    chainMarkerById.set(z.id, m);
+  }
+
+  // Populate Verified Ski Rental Shops
+  for (const s of RENTAL_SHOPS) {
+    const icon = L.divIcon({
+      className: "",
+      html: `<div class="poi-pin rental" style="width:24px;height:24px">🎿</div>`,
+      iconSize: [24, 24],
+      iconAnchor: [12, 12],
+    });
+    const m = L.marker([s.lat, s.lon], { icon })
+      .bindPopup(
+        `<strong>${escapeHtml(s.name)}</strong><div class="alert-meta">${escapeHtml(s.address)}</div><p style="margin:.3rem 0;font-size:.8rem">${escapeHtml(s.note)}</p><a href="${escapeHtml(s.url)}" target="_blank" rel="noopener">Open shop website ↗</a>`
+      )
+      .addTo(rentalLayer);
+    rentalMarkerById.set(s.id, m);
+  }
+
+  // Default to Mountain Trail Map view until user runs a trip
+  setMapMode("mountain");
+
+  modeRouteBtn.addEventListener("click", () => setMapMode("route"));
+  modeMountainBtn.addEventListener("click", () => setMapMode("mountain"));
+
+  mtnJumpsEl.querySelectorAll("[data-mtn]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.getAttribute("data-mtn");
+      setMapMode("mountain");
+      if (target === "all") {
+        map.setView([47.4204, -121.4138], 13, { animate: true });
+      } else if (DESTINATIONS[target]) {
+        const d = DESTINATIONS[target];
+        map.setView([d.lat, d.lon], d.zoom || 15, { animate: true });
+      }
+    });
+  });
+
+  document.querySelectorAll("[data-zoom-chain]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.getAttribute("data-zoom-chain");
+      if (!toggleChainsEl.checked) {
+        toggleChainsEl.checked = true;
+        chainLayer.addTo(map);
+      }
+      const m = chainMarkerById.get(id);
+      if (m) {
+        mapPanelEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(() => {
+          map.setView(m.getLatLng(), 13, { animate: true });
+          m.openPopup();
+        }, 250);
+      }
+    });
+  });
+
+  toggleCamsEl.addEventListener("change", () => (toggleCamsEl.checked ? camLayer.addTo(map) : map.removeLayer(camLayer)));
+  toggleAlertsEl.addEventListener("change", () => (toggleAlertsEl.checked ? alertLayer.addTo(map) : map.removeLayer(alertLayer)));
+  togglePowerEl.addEventListener("change", () => (togglePowerEl.checked ? powerLayer.addTo(map) : map.removeLayer(powerLayer)));
+  toggleChainsEl.addEventListener("change", () => (toggleChainsEl.checked ? chainLayer.addTo(map) : map.removeLayer(chainLayer)));
+  toggleRentalsEl.addEventListener("change", () => (toggleRentalsEl.checked ? rentalLayer.addTo(map) : map.removeLayer(rentalLayer)));
+  toggleFuelEl.addEventListener("change", async () => {
+    if (toggleFuelEl.checked) {
+      fuelLayer.addTo(map);
+      await loadFuelAndEvLayer();
+    } else {
+      map.removeLayer(fuelLayer);
+    }
+  });
+  toggleCoffeeEl.addEventListener("change", async () => {
+    if (toggleCoffeeEl.checked) {
+      coffeeLayer.addTo(map);
+      await loadCoffeeAndFoodLayer();
+    } else {
+      map.removeLayer(coffeeLayer);
+    }
+  });
+}
+
+function setMapMode(mode) {
+  mapMode = mode;
+  modeRouteBtn.classList.toggle("active", mode === "route");
+  modeMountainBtn.classList.toggle("active", mode === "mountain");
+
+  if (mode === "mountain") {
+    if (map.hasLayer(osmBaseLayer)) map.removeLayer(osmBaseLayer);
+    if (!map.hasLayer(topoBaseLayer)) topoBaseLayer.addTo(map);
+    if (!map.hasLayer(pisteOverlayLayer)) pisteOverlayLayer.addTo(map);
+    const destKey = destinationSelect.value || "central";
+    const d = DESTINATIONS[destKey] || DESTINATIONS.central;
+    map.setView([d.lat, d.lon], 14, { animate: true });
+  } else {
+    if (map.hasLayer(topoBaseLayer)) map.removeLayer(topoBaseLayer);
+    if (map.hasLayer(pisteOverlayLayer)) map.removeLayer(pisteOverlayLayer);
+    if (!map.hasLayer(osmBaseLayer)) osmBaseLayer.addTo(map);
+    if (currentRoute?.bounds) {
+      map.fitBounds(currentRoute.bounds, { padding: [30, 30] });
+    } else {
+      map.setView([47.48, -121.8], 10);
+    }
+  }
+}
+
+function renderTripOnMap(start, dest, routeCoords, cameras, alerts, powerOutages, stamp) {
   routeLayer.clearLayers();
   camLayer.clearLayers();
   alertLayer.clearLayers();
@@ -603,8 +1047,8 @@ function renderMap(start, dest, routeCoords, cameras, alerts, powerOutages, stam
   const latLngs = routeCoords.map(([lon, lat]) => [lat, lon]);
   L.polyline(latLngs, { color: "#0ea5e9", weight: 7, opacity: 0.35 }).addTo(routeLayer);
   const mainLine = L.polyline(latLngs, { color: "#58b4ff", weight: 3.5, opacity: 0.95 }).addTo(routeLayer);
+  currentRoute.bounds = mainLine.getBounds();
 
-  // Start & Destination markers
   L.circleMarker([start.lat, start.lon], {
     radius: 7,
     color: "#ffffff",
@@ -625,7 +1069,6 @@ function renderMap(start, dest, routeCoords, cameras, alerts, powerOutages, stam
     .bindPopup(`<strong>Destination: ${escapeHtml(dest.name)}</strong>`)
     .addTo(routeLayer);
 
-  // Numbered Camera pins
   cameras.forEach((cam, idx) => {
     const num = idx + 1;
     const icon = L.divIcon({
@@ -646,24 +1089,14 @@ function renderMap(start, dest, routeCoords, cameras, alerts, powerOutages, stam
     const marker = L.marker([cam.lat, cam.lon], { icon }).bindPopup(popupHtml, { maxWidth: 250 });
     marker.on("popupopen", (e) => {
       const btn = e.popup.getElement()?.querySelector("[data-jump-cam]");
-      if (btn) {
-        btn.addEventListener("click", () => focusCameraCard(idx));
-      }
+      if (btn) btn.addEventListener("click", () => focusCameraCard(idx));
     });
     marker.addTo(camLayer);
     camMarkerByIndex.set(idx, marker);
   });
 
-  // Road Alert pins
   alerts.forEach((al) => {
-    const glyph =
-      al.kind === "crash"
-        ? "!"
-        : al.kind === "closure"
-        ? "✕"
-        : al.kind === "police"
-        ? "P"
-        : "⚠";
+    const glyph = al.kind === "crash" ? "!" : al.kind === "closure" ? "✕" : al.kind === "police" ? "P" : "⚠";
     const icon = L.divIcon({
       className: "",
       html: `<div class="alert-pin ${escapeHtml(al.kind)}" style="width:26px;height:26px">${glyph}</div>`,
@@ -682,7 +1115,6 @@ function renderMap(start, dest, routeCoords, cameras, alerts, powerOutages, stam
     alertMarkerById.set(al.id, marker);
   });
 
-  // PSE Power Outage pins (cap map pins to top 80 largest along route so map stays smooth)
   powerOutages.slice(0, 80).forEach((o) => {
     const icon = L.divIcon({
       className: "",
@@ -700,12 +1132,14 @@ function renderMap(start, dest, routeCoords, cameras, alerts, powerOutages, stam
     L.marker([o.lat, o.lon], { icon }).bindPopup(popupHtml, { maxWidth: 260 }).addTo(powerLayer);
   });
 
-  map.fitBounds(mainLine.getBounds(), { padding: [30, 30] });
+  // Switch to Trip Route view automatically when a route is plotted
+  setMapMode("route");
 }
 
 function focusCameraOnMap(idx) {
   const marker = camMarkerByIndex.get(idx);
   if (!marker || !map) return;
+  if (mapMode !== "route") setMapMode("route");
   if (!toggleCamsEl.checked) {
     toggleCamsEl.checked = true;
     camLayer.addTo(map);
@@ -720,6 +1154,7 @@ function focusCameraOnMap(idx) {
 function focusAlertOnMap(id) {
   const marker = alertMarkerById.get(id);
   if (!marker || !map) return;
+  if (mapMode !== "route") setMapMode("route");
   if (!toggleAlertsEl.checked) {
     toggleAlertsEl.checked = true;
     alertLayer.addTo(map);
@@ -819,7 +1254,6 @@ function renderAlertsList(alerts, powerOutages) {
     alertsListEl.appendChild(card);
   }
 
-  // Summarize top affected PSE outage areas along route (up to 4 cards so huge storms stay readable)
   if (powerOutages.length) {
     const byArea = new Map();
     for (const o of powerOutages) {
@@ -858,8 +1292,7 @@ function renderRouteCameras(cameras, usedRadius, stamp) {
   routeCamsEl.innerHTML = "";
 
   if (!cameras.length) {
-    routeCamsEl.innerHTML =
-      '<p class="alert-meta">No WSDOT traffic cameras found along this route.</p>';
+    routeCamsEl.innerHTML = '<p class="alert-meta">No WSDOT traffic cameras found along this route.</p>';
     return;
   }
 
@@ -891,14 +1324,9 @@ function refreshCameraImages() {
   const stamp = Date.now();
   routeCamsEl.querySelectorAll("section.cam img").forEach((img, idx) => {
     const cam = currentRouteCameras[idx];
-    if (cam) {
-      img.src = cam.url + (cam.url.includes("?") ? "&" : "?") + "_ts=" + stamp;
-    }
+    if (cam) img.src = cam.url + (cam.url.includes("?") ? "&" : "?") + "_ts=" + stamp;
   });
-  routeHintEl.textContent = routeHintEl.textContent.replace(
-    /refreshed .+$/,
-    "refreshed " + formatPacificTime(stamp)
-  );
+  routeHintEl.textContent = routeHintEl.textContent.replace(/refreshed .+$/, "refreshed " + formatPacificTime(stamp));
   setStatus("Camera images refreshed at " + formatPacificTime(stamp) + ".");
 }
 
@@ -906,6 +1334,9 @@ function refreshCameraImages() {
 
 async function runTrip(address, destKey) {
   const dest = DESTINATIONS[destKey] || DESTINATIONS.central;
+  selectedLiftArea = destKey;
+  if (liveData) renderMountainPanel(liveData);
+
   goButton.disabled = true;
   refreshButton.hidden = true;
   setStatus("Looking up starting address…");
@@ -915,6 +1346,9 @@ async function runTrip(address, destKey) {
     setStatus(`Building driving route to ${dest.name}…`);
     const route = await getRoute(start, dest);
     const cumulative = buildCumulativeMiles(route.coordinates);
+    currentRoute = { start, dest, coordinates: route.coordinates, cumulative, bounds: null };
+    fuelLoadedForBbox = null;
+    coffeeLoadedForBbox = null;
 
     setStatus("Loading WSDOT cameras, road alerts, and power outages along your route…");
     const [camResult, alerts] = await Promise.all([
@@ -926,9 +1360,12 @@ async function runTrip(address, destKey) {
 
     mapHeadingEl.textContent = `Trip to ${dest.name} · ${route.miles.toFixed(1)} mi (~${route.minutes} min free-flow)`;
     renderTripChecks(alerts, powerOutages);
-    renderMap(start, dest, route.coordinates, camResult.cameras, alerts, powerOutages, stamp);
+    renderTripOnMap(start, dest, route.coordinates, camResult.cameras, alerts, powerOutages, stamp);
     renderAlertsList(alerts, powerOutages);
     renderRouteCameras(camResult.cameras, camResult.usedRadius, stamp);
+
+    if (toggleFuelEl.checked) loadFuelAndEvLayer();
+    if (toggleCoffeeEl.checked) loadCoffeeAndFoodLayer();
 
     refreshButton.hidden = false;
     setStatus(
@@ -955,6 +1392,11 @@ form.addEventListener("submit", (e) => {
   runTrip(address, destKey);
 });
 
+destinationSelect.addEventListener("change", () => {
+  selectedLiftArea = destinationSelect.value;
+  if (liveData) renderMountainPanel(liveData);
+});
+
 refreshButton.addEventListener("click", refreshCameraImages);
 
 (async function init() {
@@ -962,9 +1404,14 @@ refreshButton.addEventListener("click", refreshCameraImages);
     const savedAddr = localStorage.getItem("stc_address");
     const savedDest = localStorage.getItem("stc_destination");
     if (savedAddr) addressInput.value = savedAddr;
-    if (savedDest && DESTINATIONS[savedDest]) destinationSelect.value = savedDest;
+    if (savedDest && DESTINATIONS[savedDest]) {
+      destinationSelect.value = savedDest;
+      selectedLiftArea = savedDest;
+    }
   } catch {}
 
+  initMap();
+  renderRentalsSection();
   await Promise.all([loadLiveData(), loadNoaaWeather()]);
   await loadSummitCameras();
 })();

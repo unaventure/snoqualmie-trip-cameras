@@ -1,34 +1,29 @@
-# Snoqualmie Trip Cameras
+# Snoqualmie Trip Cameras & Pass Check
 
-Enter your starting address and see every WSDOT traffic camera along your drive to **The Summit at Snoqualmie** — plotted on an interactive map and sorted in driving order — along with live Snoqualmie Pass restrictions, NOAA summit weather, route crashes/closures/WSP incidents, nearby Puget Sound Energy power outages, and Summit webcams.
+Enter your starting address for a 6 AM Snoqualmie Pass trip check: WSDOT traffic cameras in driving order, an interactive route + **Snoqualmie Mountain Trail Map**, live WSDOT pass restrictions, **live Summit lift status**, crashes/closures/WSP incidents, Puget Sound Energy power outages, NOAA summit weather, NWAC avalanche danger, I-90 chain-up zones, gas/EV stops, coffee stops, and ski/snowboard rentals.
 
 **Live site:** https://unaventure.github.io/snoqualmie-trip-cameras/
 
 ## Features
 
-- **Interactive Trip Map (Leaflet + OpenStreetMap):** Plots your driving route, numbered clickable WSDOT camera pins (with live thumbnails), road alerts, and nearby power outages, with layer toggles and card-to-map linking.
-- **Tight Route Camera Matching:** Matches WSDOT cameras within 0.35 miles of your actual route (with automatic fallback if fewer than 3 match) so off-route side roads don't clutter your drive. Includes a manual **Refresh cameras** button with cache-busting timestamps.
-- **Live Snoqualmie Pass Conditions & Travel Times:** Temperature, weather, road conditions, Eastbound & Westbound traction/chain requirements, and I-90 North Bend ↔ Ellensburg live vs average travel times.
-- **NOAA Summit Weather & Active NWS Alerts:** Direct browser fetch from `api.weather.gov` for Snoqualmie Pass (3,022 ft) including Winter Storm Warnings and Advisories.
+- **Live Snoqualmie Pass Conditions & Travel Times:** Temperature, weather, road conditions, Eastbound & Westbound traction/chain requirements, and I-90 North Bend ↔ Ellensburg live vs average drive times.
+- **Live Lifts Running Today & Snow Report:** Refreshed every 15 minutes from Summit at Snoqualmie's ReportPal feed — shows lifts open/total, 24-hour snowfall, base depth, daily mountain note, and per-lift status grouped by base area (Summit Central, Summit West, Alpental, Summit East).
+- **Interactive Trip Map & Snoqualmie Mountain Trail Map (Leaflet):**
+  - **Trip Route mode:** Driving route polyline, numbered clickable WSDOT camera pins (with live thumbnails), road alerts, PSE power outages, I-90 chain-up zones, verified ski rentals, plus toggleable OSM Overpass layers for Gas & EV chargers and Coffee & Breakfast stops.
+  - **Mountain Trail Map mode:** OpenTopoMap + OpenSnowMap ski pistes and lifts overlay with 1-tap area jumps (All Summit, West, Central, Silver Fir, East/Hyak, Alpental) and direct link to Summit's official trail maps.
 - **Live Trip Checks:**
-  - **Crashes & Collisions / Road Closures & Restrictions:** Real-time WSDOT ArcGIS `TravelInfoRoadAlerts` FeatureServer queried for your route (with `data/live.json` fallback).
-  - **WSP / Highway Police:** Official WSDOT/WSP highway incidents plus 1-tap link to Waze Live Map for crowdsourced speed-trap reports.
-  - **PSE Power Outages:** Live Puget Sound Energy outage pins filtered to within 2.5 miles of your route, showing affected customer counts and areas, plus a 1-tap link to PSE's full outage map.
-- **Evergreen Summit Webcams:** `summit-cameras.json` is the single source of truth using Summit at Snoqualmie's CamStreamer embed URLs so streams stay live even when YouTube video IDs rotate.
+  - **Crashes, Closures & Restrictions:** Real-time WSDOT ArcGIS `TravelInfoRoadAlerts` FeatureServer queried for your route (with `data/live.json` fallback).
+  - **WSP / Highway Police:** Official WSDOT/WSP highway incidents plus 1-tap Waze Live Map link for crowdsourced speed-trap reports.
+  - **PSE Power Outages:** Live Puget Sound Energy outages filtered within 2.5 miles of your route, with affected customer counts and 1-tap PSE Outage Map link.
+- **NOAA Summit Weather & Active NWS Alerts:** Direct browser fetch from `api.weather.gov` for Snoqualmie Pass (3,022 ft).
+- **NWAC Avalanche Danger & Rider Essentials:** Live NWAC Snoqualmie Pass danger rating (1–5) & travel advice, I-90 chain-up zone mileposts & WA traction rules cheat sheet, verified Eastside/North Bend/Summit ski rental shops, Summit paid parking rules, and WA Sno-Park permit info.
+- **Evergreen Summit Webcams:** `summit-cameras.json` is the single source of truth using Summit at Snoqualmie's CamStreamer embed URLs.
 
 ## How Live Data Stays Fresh
 
-A GitHub Actions workflow (`.github/workflows/update-live-data.yml`) runs `node scripts/fetch-live-data.mjs` every 15 minutes to refresh `data/live.json` from WSDOT and PSE (whose endpoints don't send CORS headers for direct browser calls). Cameras, road alerts, geocoding, routing, and NOAA weather are fetched directly in the browser.
+A GitHub Actions workflow (`.github/workflows/update-live-data.yml`) runs `node scripts/fetch-live-data.mjs` every 15 minutes to refresh `data/live.json` from WSDOT, Summit at Snoqualmie, NWAC, and PSE. Cameras, road alerts, geocoding, routing, NOAA weather, and optional Gas/EV & Coffee map layers are fetched directly in the browser.
 
 > **Note:** GitHub automatically pauses scheduled Actions workflows after 60 days of repository inactivity; click **Enable workflow** under the Actions tab (or run `workflow_dispatch`) to resume if paused.
-
-## Official Links
-
-- [WSDOT Snoqualmie Pass Report](https://wsdot.com/travel/real-time/mountainpasses/snoqualmie)
-- [WSDOT Real-Time Travel Map](https://wsdot.com/travel/real-time/map)
-- [Summit at Snoqualmie Webcams](https://www.summitatsnoqualmie.com/webcams)
-- [Puget Sound Energy Outage Map](https://www.pse.com/outage/outage-map)
-- [Waze Live Map](https://www.waze.com/live-map/directions?to=ll.47.4204%2C-121.4138)
 
 ## License
 

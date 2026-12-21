@@ -2,7 +2,8 @@
 /**
  * Fetches live WSDOT Snoqualmie Pass conditions, I-90 travel times,
  * WSDOT highway alerts/closures, Puget Sound Energy (PSE) power outages,
- * and current Summit webcam YouTube thumbnail IDs into data/live.json.
+ * Summit at Snoqualmie live lift/snow report, NWAC Snoqualmie Pass avalanche
+ * danger, and current Summit webcam YouTube thumbnail IDs into data/live.json.
  *
  * Designed to run on GitHub Actions every 15 minutes (and locally before deploy).
  * Zero external dependencies — uses built-in Node 20+ fetch().
@@ -40,6 +41,7 @@ async function fetchJson(url, timeoutMs = 20000) {
 function stripHtml(str) {
   if (!str) return "";
   return String(str)
+    .replace(/<br\s*\/?>/gi, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/&nbsp;/gi, " ")
     .replace(/&amp;/gi, "&")
@@ -71,7 +73,6 @@ function classifyAlert(attrs) {
       `${cat} ${type} ${msg}`
     );
 
-  // Primary bucket for badge & pin color
   let kind = "incident";
   if (isCrash) kind = "crash";
   else if (isClosure) kind = "closure";
@@ -240,6 +241,95 @@ async function fetchPseOutages() {
   };
 }
 
+async function fetchSummitReport() {
+  const data = await fetchJson(
+    "https://www.summitatsnoqualmie.com/api/reportpal?resortName=ss&useStaging=false&useReportPal=true",
+    20000
+  );
+  const rw = data.currentConditions?.resortwide || {};
+  const ops = data.operations || {};
+
+  const areaKeyMap = {
+    "Summit Central": "central",
+    "Summit West": "west",
+    Alpental: "alpental",
+    "Summit East": "east",
+  };
+
+  const areas = [];
+  for (const a of data.facilities?.areas?.area || []) {
+    const rawLifts = a.lifts?.lift || [];
+    if (!rawLifts.length) continue;
+    const lifts = rawLifts.map((l) => ({
+      name: l.name || "Lift",
+      status: l.status || "Closed",
+      type: l.type || "",
+      openTime: l.openTime || null,
+      closeTime: l.closeTime || null,
+      comment: l.comment ? stripHtml(l.comment) : null,
+    }));
+    const liftsOpen = lifts.filter((l) => /^open$/i.test(l.status)).length;
+    const liftsHold = lifts.filter((l) => /hold|delay/i.test(l.status)).length;
+    areas.push({
+      id: areaKeyMap[a.name] || a.name.toLowerCase().replace(/\s+/g, "-"),
+      name: a.name,
+      liftsOpen,
+      liftsHold,
+      liftsTotal: lifts.length,
+      lifts,
+    });
+  }
+
+  const snowLocations = (data.currentConditions?.resortLocations?.location || []).map((loc) => ({
+    name: loc.name,
+    primarySurface: loc.primarySurface || null,
+    snow12hIn: loc.snow12Hours?.inches ?? null,
+    snow24hIn: loc.snow24Hours?.inches ?? null,
+    snow48hIn: loc.snow48Hours?.inches ?? null,
+    baseIn: loc.base?.inches ?? null,
+    seasonIn: loc.snowSeasonTotal?.inches ?? null,
+  }));
+
+  const commentText = stripHtml(data.comments?.comment?.[0]?.text || "");
+
+  return {
+    updatedAt: data.liftsUpdated || data.updated || null,
+    resortStatus: ops.resortStatus || null,
+    liftsOpen: rw.numLiftsOpen ?? 0,
+    liftsOnHold: rw.numLiftsOnHold ?? 0,
+    liftsTotal: rw.numLiftsTotal ?? 0,
+    trailsOpen: rw.numTrailsOpen ?? 0,
+    trailsTotal: rw.numTrailsTotal ?? 0,
+    trailsGroomed: rw.numTrailsGroomed ?? 0,
+    dailyNote: commentText.length > 420 ? commentText.slice(0, 417) + "…" : commentText,
+    snowLocations,
+    areas,
+  };
+}
+
+async function fetchNwacForecast() {
+  const data = await fetchJson(
+    "https://api.avalanche.org/v2/public/products/map-layer/NWAC",
+    15000
+  );
+  const feat = (data.features || []).find((f) =>
+    /snoqualmie/i.test(f.properties?.name || "")
+  );
+  if (!feat) throw new Error("Snoqualmie Pass zone not found in NWAC feed");
+  const p = feat.properties || {};
+  return {
+    zone: p.name || "Snoqualmie Pass",
+    danger: p.danger || null,
+    dangerLevel: p.danger_level ?? null,
+    color: p.color || "#94a3b8",
+    travelAdvice: p.travel_advice || null,
+    offSeason: Boolean(p.off_season),
+    link: p.link || "https://nwac.us/forecasts/avalanche/snoqualmie-pass",
+    startDate: p.start_date || null,
+    endDate: p.end_date || null,
+  };
+}
+
 async function resolveSummitYoutubeIds() {
   const raw = await readFile(SUMMIT_CAMS_FILE, "utf8");
   const cfg = JSON.parse(raw);
@@ -282,13 +372,16 @@ async function main() {
     }
   };
 
-  const [pass, travelTimes, roadAlerts, pseOutages, summitYoutubeIds] = await Promise.all([
-    wrap("wsdotPass", fetchPassDetails),
-    wrap("wsdotTravelTimes", fetchTravelTimes),
-    wrap("wsdotRoadAlerts", fetchRoadAlerts),
-    wrap("pseOutages", fetchPseOutages),
-    wrap("summitWebcams", resolveSummitYoutubeIds),
-  ]);
+  const [pass, travelTimes, roadAlerts, pseOutages, summitReport, nwac, summitYoutubeIds] =
+    await Promise.all([
+      wrap("wsdotPass", fetchPassDetails),
+      wrap("wsdotTravelTimes", fetchTravelTimes),
+      wrap("wsdotRoadAlerts", fetchRoadAlerts),
+      wrap("pseOutages", fetchPseOutages),
+      wrap("summitLifts", fetchSummitReport),
+      wrap("nwac", fetchNwacForecast),
+      wrap("summitWebcams", resolveSummitYoutubeIds),
+    ]);
 
   const payload = {
     generatedAt: new Date().toISOString(),
@@ -297,6 +390,8 @@ async function main() {
     travelTimes: travelTimes || [],
     roadAlerts: roadAlerts || [],
     pseOutages,
+    summitReport,
+    nwac,
     summitYoutubeIds: summitYoutubeIds || {},
   };
 
@@ -304,7 +399,7 @@ async function main() {
   await writeFile(OUT_FILE, JSON.stringify(payload) + "\n", "utf8");
 
   console.log(
-    `Wrote ${OUT_FILE}: pass=${Boolean(pass)}, travelTimes=${payload.travelTimes.length}, roadAlerts=${payload.roadAlerts.length}, pseCorridorOutages=${pseOutages?.corridorCount ?? 0} (system total=${pseOutages?.totalOutages ?? 0})`
+    `Wrote ${OUT_FILE}: pass=${Boolean(pass)}, travelTimes=${payload.travelTimes.length}, roadAlerts=${payload.roadAlerts.length}, pseCorridorOutages=${pseOutages?.corridorCount ?? 0}, summitLifts=${summitReport ? `${summitReport.liftsOpen}/${summitReport.liftsTotal}` : "null"}, nwac=${nwac?.danger ?? "null"}`
   );
 }
 
