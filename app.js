@@ -353,9 +353,21 @@ function renderVerdict(data) {
   const nbEll = (data?.travelTimes || []).filter((t) =>
     /north bend.*ellensburg|ellensburg.*north bend/i.test(t.route || '')
   );
+  const delayOf = (id) => {
+    const t = (data?.travelTimes || []).find((x) => x.id === id);
+    return t && t.currentMin != null && t.averageMin != null ? Math.max(0, t.currentMin - t.averageMin) : null;
+  };
+  const ebDelay = delayOf(114);
+  const wbDelay = delayOf(115);
   const maxDelay = nbEll.length
     ? Math.max(...nbEll.map((t) => (t.currentMin ?? 0) - (t.averageMin ?? 0)))
     : null;
+  const delayLabel = ebDelay != null && wbDelay != null
+    ? 'I-90 pass delay: eastbound +' + ebDelay + ' min, westbound +' + wbDelay + ' min over normal'
+    : 'I-90 pass corridor +' + maxDelay + ' min over normal' + (ebDelay != null ? ' (eastbound)' : wbDelay != null ? ' (westbound)' : '');
+  const normalLabel = ebDelay != null && wbDelay != null
+    ? 'I-90 pass corridor at normal speed both directions'
+    : 'I-90 pass corridor at normal speed';
   const snow24 = Math.max(0, ...(sr.snowLocations || []).map((l) => parseFloat(l.snow24hIn) || 0));
 
   // Severity: 0 = go, 1 = caution, 2 = no-go. Worst signal wins.
@@ -383,14 +395,14 @@ function renderVerdict(data) {
   if (maxDelay != null) {
     if (maxDelay >= 45) {
       severity = 2;
-      reasons.push('🐌 I-90 pass corridor +' + maxDelay + ' min over normal');
+      reasons.push('🐌 ' + delayLabel);
     } else if (maxDelay >= 15) {
       severity = Math.max(severity, 1);
-      reasons.push('🐌 I-90 pass corridor +' + maxDelay + ' min over normal');
+      reasons.push('🐌 ' + delayLabel);
     } else if (maxDelay >= 5) {
-      reasons.push('🚗 I-90 pass corridor +' + maxDelay + ' min over normal');
+      reasons.push('🚗 ' + delayLabel);
     } else {
-      reasons.push('🚗 I-90 pass corridor at normal speed');
+      reasons.push('🚗 ' + normalLabel);
     }
   } else {
     reasons.push('❔ WSDOT pass travel times unavailable');
@@ -1458,19 +1470,18 @@ function renderLeaveBy() {
   const arriveVal = leavebyArriveEl.value || '09:00';
   const bufferMin = parseInt(leavebyBufferEl.value, 10) || 0;
   try {
-    localStorage.setItem('stc_arrive_by', arriveVal);
     localStorage.setItem('stc_buffer_min', String(bufferMin));
   } catch {}
 
   if (tripDirection === 'home') {
     box.classList.add('home-mode');
+    setLeaveByActions([]);
     titleEl.textContent = 'Drive home';
     controls.hidden = true;
     if (lastTripEstimate && lastTripEstimate.direction === 'home') {
       const e = lastTripEstimate;
-      const range = e.loMin === e.hiMin ? '~' + formatDuration(e.loMin) : '~' + formatDuration(e.loMin) + ' – ' + formatDuration(e.hiMin);
       const eta = new Date(Date.now() + e.hiMin * 60000);
-      leavebyWordEl.textContent = 'Drive home ' + range;
+      leavebyWordEl.textContent = 'Heading home';
       leavebyLineEl.textContent = 'Leaving now from ' + e.fromName + ", you'd get home about " + formatClockPacific(eta) + ' PT at the cautious end.';
       leavebyMetaEl.textContent = 'The arrive-by planner is for the drive up. Switch to “Drive up to the Summit” to use it.';
     } else {
@@ -1492,21 +1503,41 @@ function renderLeaveBy() {
     return;
   }
 
+  const bufferTxt = bufferMin ? ', plus ' + bufferMin + ' min to park and gear up' : '';
   const [hh, mm] = arriveVal.split(':').map(Number);
   const nowMs = Date.now();
   const p = pacificNow();
-  let arrive = pacificWallToDate(p.y, p.m, p.d, hh, mm);
-  let dayLabel = 'today';
-  if (arrive.getTime() <= nowMs) {
-    const next = new Date(Date.UTC(p.y, p.m - 1, p.d + 1));
-    arrive = pacificWallToDate(next.getUTCFullYear(), next.getUTCMonth() + 1, next.getUTCDate(), hh, mm);
-    dayLabel = 'tomorrow';
+  const arriveToday = pacificWallToDate(p.y, p.m, p.d, hh, mm);
+  const next = new Date(Date.UTC(p.y, p.m - 1, p.d + 1));
+  const arriveTomorrow = pacificWallToDate(next.getUTCFullYear(), next.getUTCMonth() + 1, next.getUTCDate(), hh, mm);
+  const driveMin = lastTripEstimate.hiMin;
+  const destName = lastTripEstimate.destName;
+  const arriveClock = formatClockPacific(arriveToday);
+  const basisMeta =
+    'Based on your route to ' + destName + ': normal ' + formatDuration(lastTripEstimate.normalMin) +
+    ', estimated ' + formatDuration(lastTripEstimate.loMin) + '–' + formatDuration(lastTripEstimate.hiMin) +
+    ' with current conditions. All times Pacific. Re-check before you leave, because pass delays change fast.';
+  const sug = suggestedArriveBy();
+  setLeaveByActions([]);
+
+  // The chosen arrive-by already passed today: don't silently plan tomorrow.
+  if (arriveToday.getTime() <= nowMs && !leavebyPlanTomorrow) {
+    leavebyWordEl.textContent = arriveClock + ' PT has already passed today';
+    leavebyLineEl.textContent =
+      'Pick a later arrive-by time, or plan for ' + arriveClock + ' PT tomorrow.' +
+      (sug.tomorrow ? '' : ' Suggested for today: ' + formatClockPacific(pacificWallToDate(p.y, p.m, p.d, +sug.value.slice(0, 2), +sug.value.slice(3))) + ' PT.');
+    const acts = [];
+    if (!sug.tomorrow) acts.push({ label: 'Use ' + formatClock12(sug.value) + ' today', run: () => { leavebyArriveEl.value = sug.value; leavebyPlanTomorrow = false; renderLeaveBy(); } });
+    acts.push({ label: 'Plan for ' + formatClock12(arriveVal) + ' tomorrow', run: () => { leavebyPlanTomorrow = true; renderLeaveBy(); } });
+    setLeaveByActions(acts);
+    leavebyMetaEl.textContent = basisMeta;
+    return;
   }
 
-  const driveMin = lastTripEstimate.hiMin;
+  const tomorrow = arriveToday.getTime() <= nowMs && leavebyPlanTomorrow;
+  const arrive = tomorrow ? arriveTomorrow : arriveToday;
+  const dayLabel = tomorrow ? 'tomorrow' : 'today';
   const leave = new Date(arrive.getTime() - (driveMin + bufferMin) * 60000);
-  const arriveClock = formatClockPacific(arrive);
-  const destName = lastTripEstimate.destName;
 
   if (leave.getTime() <= nowMs) {
     const eta = new Date(nowMs + (driveMin + bufferMin) * 60000);
@@ -1519,13 +1550,44 @@ function renderLeaveBy() {
     leavebyWordEl.textContent = 'Leave by ' + formatClockPacific(leave) + ' PT';
     leavebyLineEl.textContent =
       'to be at ' + destName + ' by ' + arriveClock + ' PT ' + dayLabel + '. Drive ~' + formatDuration(driveMin) +
-      ' at the cautious end of the estimate' + (bufferMin ? ', plus ' + bufferMin + ' min to park and gear up' : '') + '.';
+      ' at the cautious end of the estimate' + bufferTxt + '.';
   }
-  leavebyMetaEl.textContent =
-    'Based on your route to ' + destName + ': normal ' + formatDuration(lastTripEstimate.normalMin) +
-    ', estimated ' + formatDuration(lastTripEstimate.loMin) + '–' + formatDuration(lastTripEstimate.hiMin) +
-    ' with current conditions. All times Pacific. Re-check before you leave, because pass delays change fast.';
+  if (tomorrow) {
+    setLeaveByActions([{ label: 'Back to today', run: () => { leavebyPlanTomorrow = false; leavebyArriveEl.value = suggestedArriveBy().value; renderLeaveBy(); } }]);
+  }
+  leavebyMetaEl.textContent = basisMeta;
 }
+
+// Default arrive-by: 9:00 AM before 9 AM Pacific; otherwise the next round hour plus a 1-hour cushion,
+// as long as that is still ahead today. Late at night, suggest 9:00 AM and let the user confirm tomorrow.
+let leavebyPlanTomorrow = false;
+function suggestedArriveBy() {
+  const p = pacificNow();
+  const nowMin = p.hh * 60 + p.mm;
+  if (nowMin < 9 * 60) return { value: '09:00', tomorrow: false };
+  const target = (Math.floor(nowMin / 60) + 2) * 60;
+  if (target >= 23 * 60) return { value: '09:00', tomorrow: true };
+  return { value: String(Math.floor(target / 60)).padStart(2, '0') + ':' + String(target % 60).padStart(2, '0'), tomorrow: false };
+}
+function formatClock12(v) {
+  const [h, m] = v.split(':').map(Number);
+  return ((h + 11) % 12 + 1) + ':' + String(m).padStart(2, '0') + ' ' + (h >= 12 ? 'PM' : 'AM');
+}
+function setLeaveByActions(actions) {
+  const el = document.getElementById('leaveby-actions');
+  if (!el) return;
+  el.innerHTML = '';
+  for (const a of actions) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'leaveby-action';
+    b.textContent = a.label;
+    b.addEventListener('click', a.run);
+    el.appendChild(b);
+  }
+  el.hidden = actions.length === 0 || tripDirection === 'home';
+}
+
 function renderTripEstimate(start, dest, route, cumulative, alerts) {
   const normalMin = route.minutes;
   const totalMi = cumulative[cumulative.length - 1];
@@ -1560,14 +1622,14 @@ function renderTripEstimate(start, dest, route, cumulative, alerts) {
       // so the upper estimate allows up to the full measured corridor delay.
       highAdd = chainsRequired ? delay : Math.min(delay, delay * Math.max(share * 2, 0.5));
       basis.push(
-        formatDuration(normalMin) + ' normal + WSDOT I-90 pass delay (+' + delay + ' min ' + corridor.route.replace(/ \((EB|WB)\)/, '') + ', ' + corridor.currentMin + ' vs ' + corridor.averageMin + ' min avg)'
+        formatDuration(normalMin) + ' normal + WSDOT I-90 pass delay (+' + delay + ' min ' + corridor.route.replace(/ \(EB\)/, ' eastbound').replace(/ \(WB\)/, ' westbound') + ', ' + corridor.currentMin + ' vs ' + corridor.averageMin + ' min avg)'
       );
       notes.push(
-        'Your drive covers about ' + tripCorridorMi.toFixed(0) + ' of the ' + corridorMi.toFixed(0) + '-mile measured corridor up to the summit' +
+        'Your drive covers about ' + tripCorridorMi.toFixed(0) + ' of the ' + corridorMi.toFixed(0) + '-mile measured corridor ' + (tripDirection === 'home' ? 'down from the summit' : 'up to the summit') +
           (chainsRequired ? '; with chains required, the upper estimate allows for the full measured delay because slowdowns and chain-up stops cluster on the climb.' : '.')
       );
     } else {
-      basis.push(formatDuration(normalMin) + ' normal · WSDOT shows no significant delay on ' + corridor.route.replace(/ \((EB|WB)\)/, '') + ' (' + corridor.currentMin + ' vs ' + corridor.averageMin + ' min avg)');
+      basis.push(formatDuration(normalMin) + ' normal · WSDOT shows no significant delay on ' + corridor.route.replace(/ \(EB\)/, ' eastbound').replace(/ \(WB\)/, ' westbound') + ' (' + corridor.currentMin + ' vs ' + corridor.averageMin + ' min avg)');
     }
   } else {
     basis.push(formatDuration(normalMin) + ' normal driving time from the route planner');
@@ -1916,7 +1978,7 @@ function setDirection(direction) {
 dirUpBtn.addEventListener("click", () => setDirection("up"));
 dirHomeBtn.addEventListener("click", () => setDirection("home"));
 
-leavebyArriveEl.addEventListener("change", renderLeaveBy);
+leavebyArriveEl.addEventListener("change", () => { leavebyPlanTomorrow = false; renderLeaveBy(); });
 leavebyBufferEl.addEventListener("change", renderLeaveBy);
 
 (async function init() {
@@ -1928,9 +1990,9 @@ leavebyBufferEl.addEventListener("change", renderLeaveBy);
       destinationSelect.value = savedDest;
       selectedLiftArea = savedDest;
     }
-    const savedArrive = localStorage.getItem("stc_arrive_by");
+    try { localStorage.removeItem("stc_arrive_by"); } catch {}
+    leavebyArriveEl.value = suggestedArriveBy().value;
     const savedBuffer = localStorage.getItem("stc_buffer_min");
-    if (savedArrive) leavebyArriveEl.value = savedArrive;
     if (savedBuffer != null) leavebyBufferEl.value = savedBuffer;
   } catch {}
   renderLeaveBy();

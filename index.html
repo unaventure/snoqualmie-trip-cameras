@@ -166,6 +166,9 @@
     padding: .45rem .55rem; font-size: 1rem; color-scheme: dark; min-height: 44px;
   }
   .leaveby-controls[hidden] { display: none; }
+  .leaveby-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+  .leaveby-actions[hidden] { display: none; }
+  .leaveby-action { min-height: 44px; padding: .5rem .9rem; border-radius: 999px; border: 1px solid var(--accent); background: transparent; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
   .leaveby-meta { margin-top: .5rem; font-size: .75rem; color: var(--muted); }
 
   /* Mountain Status, Lifts & NWAC Panel */
@@ -695,6 +698,7 @@
         </select>
       </label>
     </div>
+    <div class="leaveby-actions" id="leaveby-actions" hidden></div>
     <div class="leaveby-meta" id="leaveby-meta">Uses your route’s estimated drive time including the live WSDOT pass delay, at the cautious end of the range.</div>
   </section>
 
