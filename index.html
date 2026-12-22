@@ -118,6 +118,56 @@
   .weather-period .wp-temp { color: var(--accent); font-weight: 600; }
   .weather-period .wp-short { color: var(--muted); font-size: .77rem; margin-top: .12rem; }
 
+  /* Go / Caution / No-Go verdict banner */
+  .verdict {
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    padding: .9rem 1rem;
+    margin: 0 0 1rem;
+    background: var(--surface);
+  }
+  .verdict.go { background: rgba(34, 197, 94, 0.12); border-color: rgba(34, 197, 94, 0.55); }
+  .verdict.caution { background: rgba(245, 158, 11, 0.13); border-color: rgba(245, 158, 11, 0.6); }
+  .verdict.nogo { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.65); }
+  .verdict-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .6rem; }
+  .verdict-word { font-size: 1.7rem; font-weight: 800; letter-spacing: .01em; }
+  .verdict.go .verdict-word { color: #4ade80; }
+  .verdict.caution .verdict-word { color: #fbbf24; }
+  .verdict.nogo .verdict-word { color: #f87171; }
+  .verdict-line { font-size: .98rem; }
+  .verdict-reasons { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .55rem; }
+  .verdict-reason {
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: .22rem .6rem;
+    font-size: .8rem;
+  }
+  .verdict-meta { margin-top: .5rem; font-size: .75rem; color: var(--muted); }
+
+  /* Leave-by planner banner */
+  .leaveby {
+    border-radius: 12px;
+    border: 1px solid rgba(88, 180, 255, 0.5);
+    background: rgba(88, 180, 255, 0.1);
+    padding: .9rem 1rem;
+    margin: 0 0 1rem;
+  }
+  .leaveby-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .6rem; }
+  .leaveby-word { font-size: 1.7rem; font-weight: 800; color: var(--accent); }
+  .leaveby-line { font-size: .98rem; }
+  .leaveby-controls {
+    display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center;
+    margin-top: .6rem; font-size: .85rem; color: var(--muted);
+  }
+  .leaveby-controls input, .leaveby-controls select {
+    background: var(--surface-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 7px;
+    padding: .45rem .55rem; font-size: 1rem; color-scheme: dark; min-height: 44px;
+  }
+  .leaveby-controls[hidden] { display: none; }
+  .leaveby-meta { margin-top: .5rem; font-size: .75rem; color: var(--muted); }
+
   /* Mountain Status, Lifts & NWAC Panel */
   .mountain-panel { margin-bottom: 1rem; }
   .mtn-stats-row {
@@ -223,6 +273,18 @@
     margin-bottom: 1rem;
   }
   form#trip-form { display: flex; flex-wrap: wrap; gap: .55rem; align-items: center; }
+  .direction-toggle { display: flex; gap: .35rem; margin-bottom: .35rem; }
+  .direction-note { margin: 0 0 .6rem; font-size: .8rem; color: var(--muted); }
+  .leaveby-title { font-size: .74rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; margin-bottom: .3rem; }
+  .leaveby.home-mode { border-color: var(--border); background: var(--surface); }
+  .leaveby.home-mode .leaveby-word { color: var(--text); font-size: 1.25rem; }
+  .verdict.stale { background: rgba(148, 163, 184, 0.12); border-color: rgba(148, 163, 184, 0.6); }
+  .verdict.stale .verdict-word { color: #cbd5e1; }
+  .direction-btn {
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+    border-radius: 999px; padding: .55rem .9rem; font-size: .9rem; cursor: pointer; flex: 1 1 0; min-height: 44px; font-weight: 600;
+  }
+  .direction-btn.active { background: var(--accent-btn); border-color: #2b6ca3; color: #fff; }
   input, select, button {
     font: inherit;
     padding: .6rem .72rem;
@@ -580,8 +642,24 @@
     <div id="mtn-body">Loading live lift status, snowfall, and NWAC avalanche danger…</div>
   </section>
 
+  <!-- Go / Caution / No-Go verdict, computed from the live data below -->
+  <section class="verdict" id="verdict" aria-label="Go or no-go verdict" aria-live="polite">
+    <div class="verdict-head">
+      <span class="verdict-word" id="verdict-word">Checking…</span>
+      <span class="verdict-line" id="verdict-line">Reading pass restrictions, travel times, and lift status.</span>
+    </div>
+    <div class="verdict-reasons" id="verdict-reasons"></div>
+    <div class="verdict-meta" id="verdict-meta"></div>
+    <div class="verdict-meta"><a href="https://wsdot.com/travel/real-time/mountainpasses/snoqualmie" target="_blank" rel="noopener">Official WSDOT Snoqualmie Pass report ↗</a></div>
+  </section>
+
   <!-- Trip Form -->
   <section class="trip-bar" aria-label="Plan your drive">
+    <div class="direction-toggle" role="group" aria-label="Trip direction">
+      <button type="button" class="direction-btn active" id="dir-up" aria-pressed="true">⬆️ Drive up to the Summit</button>
+      <button type="button" class="direction-btn" id="dir-home" aria-pressed="false">⬇️ Drive home</button>
+    </div>
+    <p class="direction-note" id="direction-note">Drive up: from your starting address to Summit Central.</p>
     <form id="trip-form">
       <input id="address" type="text" placeholder="Starting address, e.g. Maple Valley, WA 98042" autocomplete="street-address" required>
       <select id="destination" aria-label="Destination">
@@ -594,6 +672,30 @@
       <button id="refresh" type="button" class="secondary" hidden>Refresh cameras</button>
     </form>
     <p id="status" role="status"></p>
+  </section>
+
+
+  <!-- Leave-by planner -->
+  <!-- Leave-by planner: arrival target minus estimated drive (with live delay) minus gear-up buffer -->
+  <section class="leaveby" id="leaveby" aria-label="Leave-by planner" aria-live="polite">
+    <div class="leaveby-title">Leave-by planner · drive up to the Summit</div>
+    <div class="leaveby-head">
+      <span class="leaveby-word" id="leaveby-word">Leave by —</span>
+      <span class="leaveby-line" id="leaveby-line">Enter your starting address above and tap “Show my trip”. We’ll work backwards from your arrival time.</span>
+    </div>
+    <div class="leaveby-controls">
+      <label>Arrive by <input type="time" id="leaveby-arrive" value="09:00"></label>
+      <label>Gear-up / parking buffer
+        <select id="leaveby-buffer">
+          <option value="0">None</option>
+          <option value="10">10 min</option>
+          <option value="20" selected>20 min</option>
+          <option value="30">30 min</option>
+          <option value="45">45 min</option>
+        </select>
+      </label>
+    </div>
+    <div class="leaveby-meta" id="leaveby-meta">Uses your route’s estimated drive time including the live WSDOT pass delay, at the cautious end of the range.</div>
   </section>
 
   <!-- Estimated Trip Time -->

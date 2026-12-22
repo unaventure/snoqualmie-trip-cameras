@@ -97,8 +97,22 @@ const form = document.getElementById("trip-form");
 const addressInput = document.getElementById("address");
 const destinationSelect = document.getElementById("destination");
 const goButton = document.getElementById("go");
+const dirUpBtn = document.getElementById("dir-up");
+const dirHomeBtn = document.getElementById("dir-home");
 const refreshButton = document.getElementById("refresh");
 const statusEl = document.getElementById("status");
+
+const verdictEl = document.getElementById("verdict");
+const verdictWordEl = document.getElementById("verdict-word");
+const verdictLineEl = document.getElementById("verdict-line");
+const verdictReasonsEl = document.getElementById("verdict-reasons");
+const verdictMetaEl = document.getElementById("verdict-meta");
+
+const leavebyWordEl = document.getElementById("leaveby-word");
+const leavebyLineEl = document.getElementById("leaveby-line");
+const leavebyMetaEl = document.getElementById("leaveby-meta");
+const leavebyArriveEl = document.getElementById("leaveby-arrive");
+const leavebyBufferEl = document.getElementById("leaveby-buffer");
 
 const passUpdatedEl = document.getElementById("pass-updated");
 const passBodyEl = document.getElementById("pass-body");
@@ -138,6 +152,8 @@ const rentalsListEl = document.getElementById("rentals-list");
 
 // App state
 let liveData = null;
+let lastTripEstimate = null; // { destName, loMin, hiMin, normalMin } from renderTripEstimate
+let tripDirection = "up"; // "up" = home -> Summit, "home" = Summit -> home (return trip)
 let summitConfig = null;
 let selectedLiftArea = "central";
 let currentRoute = null; // { start, dest, coordinates, cumulative, bounds }
@@ -283,10 +299,16 @@ async function loadLiveData() {
     const res = await fetch("data/live.json?_=" + Date.now(), { cache: "no-store" });
     if (!res.ok) throw new Error("HTTP " + res.status);
     liveData = await res.json();
+    renderVerdict(liveData);
     renderPassPanel(liveData);
     renderMountainPanel(liveData);
     renderNwacCard(liveData);
   } catch {
+    verdictEl.className = "verdict caution";
+    verdictWordEl.textContent = "CHECK FIRST";
+    verdictLineEl.textContent = "Live conditions could not be loaded. Check the official WSDOT pass report before driving.";
+    verdictReasonsEl.innerHTML = "";
+    verdictMetaEl.textContent = "";
     passUpdatedEl.textContent = "Unavailable";
     passBodyEl.innerHTML =
       '<p class="alert-meta">Could not load cached WSDOT pass snapshot. Check the <a href="https://wsdot.com/travel/real-time/mountainpasses/snoqualmie" target="_blank" rel="noopener">official WSDOT Snoqualmie Pass page</a>.</p>';
@@ -296,6 +318,127 @@ async function loadLiveData() {
   }
 }
 
+// ---------- Go / Caution / No-Go verdict ----------
+// One plain-English call from the same live data shown in the panels below:
+// WSDOT restrictions, North Bend <-> Ellensburg delay vs. average, lifts
+// spinning, fresh snow, and NWAC danger. Worst signal wins.
+function dataAgeMinutes(data) {
+  const t = Date.parse(data?.generatedAt || '');
+  return Number.isFinite(t) ? (Date.now() - t) / 60000 : null;
+}
+
+function renderVerdict(data) {
+  const pass = data?.pass;
+  const sr = data?.summitReport || {};
+  const nwac = data?.nwac || {};
+  const ageMin = dataAgeMinutes(data);
+  const STALE_MIN = 90;
+
+  const snapshotText = data?.generatedAt ? 'Snapshot ' + formatPacificTime(data.generatedAt) : 'Snapshot time unknown';
+  const wsdotText = pass?.updatedAt ? ' · WSDOT report ' + formatPacificTime(pass.updatedAt) : '';
+
+  if (!pass || (!pass.restrictionEastbound && !pass.restrictionWestbound && pass.temperatureF == null)) {
+    verdictEl.className = 'verdict stale';
+    verdictWordEl.textContent = 'CHECK FIRST';
+    verdictLineEl.textContent = 'WSDOT pass conditions are missing from the latest update. Check the official WSDOT pass report before driving.';
+    verdictReasonsEl.innerHTML = '';
+    verdictMetaEl.textContent = snapshotText + ' · unofficial';
+    return;
+  }
+
+  const eb = pass.restrictionEastbound || '';
+  const wb = pass.restrictionWestbound || '';
+  const restrictions = (eb + ' ' + wb).toLowerCase();
+
+  const nbEll = (data?.travelTimes || []).filter((t) =>
+    /north bend.*ellensburg|ellensburg.*north bend/i.test(t.route || '')
+  );
+  const maxDelay = nbEll.length
+    ? Math.max(...nbEll.map((t) => (t.currentMin ?? 0) - (t.averageMin ?? 0)))
+    : null;
+  const snow24 = Math.max(0, ...(sr.snowLocations || []).map((l) => parseFloat(l.snow24hIn) || 0));
+
+  // Severity: 0 = go, 1 = caution, 2 = no-go. Worst signal wins.
+  let severity = 0;
+  const reasons = [];
+
+  if (/\bclosed\b|no travel|do not travel/.test(restrictions)) {
+    severity = 2;
+    reasons.push('⛔ Pass closed / no travel advised');
+  } else if (/chains required on all|chains required.*all vehicles/.test(restrictions)) {
+    severity = Math.max(severity, 1);
+    reasons.push('⛓️ Chains required on ALL vehicles');
+  } else if (/chains required/.test(restrictions)) {
+    severity = Math.max(severity, 1);
+    reasons.push('⛓️ Chains required (AWD exempt, must carry)');
+  } else if (/traction tires required/.test(restrictions)) {
+    severity = Math.max(severity, 1);
+    reasons.push('🛞 Traction tires required');
+  } else if (/traction tires advised/.test(restrictions)) {
+    reasons.push('🛞 Traction tires advised');
+  } else if (eb || wb) {
+    reasons.push('✅ No traction restrictions reported');
+  }
+
+  if (maxDelay != null) {
+    if (maxDelay >= 45) {
+      severity = 2;
+      reasons.push('🐌 I-90 pass corridor +' + maxDelay + ' min over normal');
+    } else if (maxDelay >= 15) {
+      severity = Math.max(severity, 1);
+      reasons.push('🐌 I-90 pass corridor +' + maxDelay + ' min over normal');
+    } else if (maxDelay >= 5) {
+      reasons.push('🚗 I-90 pass corridor +' + maxDelay + ' min over normal');
+    } else {
+      reasons.push('🚗 I-90 pass corridor at normal speed');
+    }
+  } else {
+    reasons.push('❔ WSDOT pass travel times unavailable');
+  }
+
+  if (sr.liftsTotal) {
+    if (!sr.liftsOpen) {
+      severity = Math.max(severity, 1);
+      reasons.push('🚡 No lifts open right now');
+    } else {
+      reasons.push('🚡 ' + sr.liftsOpen + '/' + sr.liftsTotal + ' lifts open');
+    }
+  }
+  if (snow24 > 0) reasons.push('❄️ ' + snow24 + '" fresh in 24h');
+  if (pass.temperatureF != null) reasons.push('🌡️ ' + pass.temperatureF + '°F at the pass');
+  if (nwac.dangerLevel >= 4) {
+    severity = Math.max(severity, 1);
+    reasons.push('⚠️ NWAC ' + String(nwac.danger).toUpperCase() + ' (' + nwac.dangerLevel + '/5), backcountry');
+  } else if (nwac.dangerLevel === 3) {
+    reasons.push('⚠️ NWAC Considerable (3/5), backcountry');
+  }
+
+  const verdicts = [
+    { cls: 'go', word: 'GO', line: 'Roads look good for the drive, and lifts are running. Check the details below before you leave.' },
+    { cls: 'caution', word: 'CAUTION', line: "Worth the trip if you're prepared. Check the reasons and details below before you leave." },
+    { cls: 'nogo', word: 'NO-GO', line: 'Conditions say stay home or wait it out. Check the official WSDOT report before driving.' },
+  ];
+
+  if (ageMin == null || ageMin > STALE_MIN) {
+    const v = verdicts[severity];
+    verdictEl.className = 'verdict stale';
+    verdictWordEl.textContent = 'CHECK FIRST';
+    verdictLineEl.textContent =
+      'The saved conditions are ' + (ageMin == null ? 'missing a timestamp' : 'about ' + formatDuration(ageMin) + ' old') +
+      ' and may be out of date. Last computed call: ' + v.word + '. Check the official WSDOT report before driving.';
+  } else {
+    const v = verdicts[severity];
+    verdictEl.className = 'verdict ' + v.cls;
+    verdictWordEl.textContent = v.word;
+    verdictLineEl.textContent = v.line;
+  }
+  verdictReasonsEl.innerHTML = reasons
+    .map((r) => '<span class="verdict-reason">' + escapeHtml(r) + '</span>')
+    .join('');
+  verdictMetaEl.textContent =
+    'Based on WSDOT restrictions and I-90 travel times, Summit lift status, and NWAC · ' +
+    snapshotText + wsdotText + ' · unofficial, always verify the official report.';
+}
 function renderPassPanel(data) {
   const pass = data?.pass;
   if (!pass) {
@@ -1281,6 +1424,108 @@ function nearestAlong(lon, lat, route, cumulative) {
   return distanceToRoute(lon, lat, route, cumulative);
 }
 
+// ---------- Leave-by planner ----------
+// Works backwards: arrival target - cautious-end drive estimate - buffer.
+// Re-runs when the trip estimate updates or the user changes the controls.
+function pacificNow() {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Los_Angeles',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).formatToParts(new Date());
+  const p = {};
+  for (const x of parts) p[x.type] = x.value;
+  return { y: +p.year, m: +p.month, d: +p.day, hh: +p.hour, mm: +p.minute };
+}
+
+function pacificWallToDate(y, m, d, hh, mm) {
+  const guess = Date.UTC(y, m - 1, d, hh, mm);
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Los_Angeles',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).formatToParts(new Date(guess));
+  const q = {};
+  for (const x of parts) q[x.type] = x.value;
+  const asUtc = Date.UTC(+q.year, +q.month - 1, +q.day, +q.hour, +q.minute);
+  return new Date(guess - (asUtc - guess));
+}
+
+function renderLeaveBy() {
+  const box = document.getElementById('leaveby');
+  const titleEl = box.querySelector('.leaveby-title');
+  const controls = box.querySelector('.leaveby-controls');
+  const arriveVal = leavebyArriveEl.value || '09:00';
+  const bufferMin = parseInt(leavebyBufferEl.value, 10) || 0;
+  try {
+    localStorage.setItem('stc_arrive_by', arriveVal);
+    localStorage.setItem('stc_buffer_min', String(bufferMin));
+  } catch {}
+
+  if (tripDirection === 'home') {
+    box.classList.add('home-mode');
+    titleEl.textContent = 'Drive home';
+    controls.hidden = true;
+    if (lastTripEstimate && lastTripEstimate.direction === 'home') {
+      const e = lastTripEstimate;
+      const range = e.loMin === e.hiMin ? '~' + formatDuration(e.loMin) : '~' + formatDuration(e.loMin) + ' – ' + formatDuration(e.hiMin);
+      const eta = new Date(Date.now() + e.hiMin * 60000);
+      leavebyWordEl.textContent = 'Drive home ' + range;
+      leavebyLineEl.textContent = 'Leaving now from ' + e.fromName + ", you'd get home about " + formatClockPacific(eta) + ' PT at the cautious end.';
+      leavebyMetaEl.textContent = 'The arrive-by planner is for the drive up. Switch to “Drive up to the Summit” to use it.';
+    } else {
+      leavebyWordEl.textContent = 'Drive home';
+      leavebyLineEl.textContent = 'Enter your home address above and tap “Show my drive home” to see cameras, alerts, and drive time for the trip back.';
+      leavebyMetaEl.textContent = 'The arrive-by planner is for the drive up.';
+    }
+    return;
+  }
+
+  box.classList.remove('home-mode');
+  titleEl.textContent = 'Leave-by planner · drive up to the Summit';
+  controls.hidden = false;
+
+  if (!lastTripEstimate || lastTripEstimate.direction === 'home') {
+    leavebyWordEl.textContent = 'Leave by —';
+    leavebyLineEl.textContent = 'Enter your starting address above and tap “Show my trip”. We’ll work backwards from your arrival time.';
+    leavebyMetaEl.textContent = 'Uses your route’s estimated drive time including the live WSDOT pass delay, at the cautious end of the range. All times Pacific.';
+    return;
+  }
+
+  const [hh, mm] = arriveVal.split(':').map(Number);
+  const nowMs = Date.now();
+  const p = pacificNow();
+  let arrive = pacificWallToDate(p.y, p.m, p.d, hh, mm);
+  let dayLabel = 'today';
+  if (arrive.getTime() <= nowMs) {
+    const next = new Date(Date.UTC(p.y, p.m - 1, p.d + 1));
+    arrive = pacificWallToDate(next.getUTCFullYear(), next.getUTCMonth() + 1, next.getUTCDate(), hh, mm);
+    dayLabel = 'tomorrow';
+  }
+
+  const driveMin = lastTripEstimate.hiMin;
+  const leave = new Date(arrive.getTime() - (driveMin + bufferMin) * 60000);
+  const arriveClock = formatClockPacific(arrive);
+  const destName = lastTripEstimate.destName;
+
+  if (leave.getTime() <= nowMs) {
+    const eta = new Date(nowMs + (driveMin + bufferMin) * 60000);
+    leavebyWordEl.textContent = 'Leave-by time has passed';
+    leavebyLineEl.textContent =
+      'To be at ' + destName + ' by ' + arriveClock + ' PT ' + dayLabel + ", you'd already need to be on the road. " +
+      "Leaving now, you'd get there about " + formatClockPacific(eta) + ' PT (drive ~' + formatDuration(driveMin) +
+      (bufferMin ? ' + ' + bufferMin + ' min buffer' : '') + ').';
+  } else {
+    leavebyWordEl.textContent = 'Leave by ' + formatClockPacific(leave) + ' PT';
+    leavebyLineEl.textContent =
+      'to be at ' + destName + ' by ' + arriveClock + ' PT ' + dayLabel + '. Drive ~' + formatDuration(driveMin) +
+      ' at the cautious end of the estimate' + (bufferMin ? ', plus ' + bufferMin + ' min to park and gear up' : '') + '.';
+  }
+  leavebyMetaEl.textContent =
+    'Based on your route to ' + destName + ': normal ' + formatDuration(lastTripEstimate.normalMin) +
+    ', estimated ' + formatDuration(lastTripEstimate.loMin) + '–' + formatDuration(lastTripEstimate.hiMin) +
+    ' with current conditions. All times Pacific. Re-check before you leave, because pass delays change fast.';
+}
 function renderTripEstimate(start, dest, route, cumulative, alerts) {
   const normalMin = route.minutes;
   const totalMi = cumulative[cumulative.length - 1];
@@ -1354,14 +1599,19 @@ function renderTripEstimate(start, dest, route, cumulative, alerts) {
   const hasRange = highAdd >= 3;
   let timeText;
   let arriveText;
+  let loMin;
+  let hiMin;
   const now = Date.now();
   if (!hasRange) {
+    loMin = hiMin = Math.round(normalMin + lowAdd);
     timeText = '~' + formatDuration(normalMin + lowAdd) + ' (normal conditions)';
     arriveText = 'Est. arrival ~' + formatClockPacific(new Date(now + (normalMin + lowAdd) * 60000)) + ' if you leave now';
   } else {
     let lo = roundTo5(normalMin + lowAdd);
     let hi = roundTo5(normalMin + Math.max(highAdd, lowAdd));
     if (hi <= lo) hi = lo + 5;
+    loMin = lo;
+    hiMin = hi;
     timeText = '~' + formatDuration(lo) + ' – ' + formatDuration(hi);
     arriveText =
       'Est. arrival ~' + formatClockPacific(new Date(now + lo * 60000)) + ' – ' + formatClockPacific(new Date(now + hi * 60000)) + ' if you leave now';
@@ -1380,6 +1630,9 @@ function renderTripEstimate(start, dest, route, cumulative, alerts) {
     (notes.length ? '<p class="eta-note">' + escapeHtml(notes.join(' ')) + '</p>' : '') +
     '<div class="eta-actions"><a class="eta-btn" href="' + escapeHtml(gmaps) + '" target="_blank" rel="noopener">Live turn-by-turn ETA in Google Maps ↗</a>' +
     '<span class="eta-note">Estimate only, not live traffic on every road. Check WSDOT before leaving.</span></div>';
+
+  lastTripEstimate = { destName: dest.name, fromName: start.name || 'the Summit', loMin, hiMin, normalMin, direction: tripDirection };
+  renderLeaveBy();
 }
 
 function renderTripChecks(alerts, powerOutages) {
@@ -1538,18 +1791,29 @@ function refreshCameraImages() {
 
 // ---------- Main Trip Runner ----------
 
-async function runTrip(address, destKey) {
-  const dest = DESTINATIONS[destKey] || DESTINATIONS.central;
+async function runTrip(address, destKey, direction = tripDirection) {
+  const summit = DESTINATIONS[destKey] || DESTINATIONS.central;
+  const goingHome = direction === "home";
   selectedLiftArea = destKey;
   if (liveData) renderMountainPanel(liveData);
 
   goButton.disabled = true;
   refreshButton.hidden = true;
-  setStatus("Looking up starting address…");
+  setStatus(goingHome ? "Looking up your home address…" : "Looking up starting address…");
 
   try {
-    const start = await geocode(address);
-    setStatus(`Building driving route to ${dest.name}…`);
+    const home = await geocode(address);
+    // Return trip flips the route: Summit -> home, so cameras, alerts, and
+    // the estimate (westbound corridor + restrictions) come out in homeward order.
+    const start = goingHome ? { ...summit, label: summit.name } : home;
+    const dest = goingHome
+      ? { name: "Home", lat: home.lat, lon: home.lon }
+      : summit;
+    setStatus(
+      goingHome
+        ? `Building driving route home from ${summit.name}…`
+        : `Building driving route to ${dest.name}…`
+    );
     const route = await getRoute(start, dest);
     const cumulative = buildCumulativeMiles(route.coordinates);
     currentRoute = { start, dest, coordinates: route.coordinates, cumulative, bounds: null };
@@ -1568,7 +1832,9 @@ async function runTrip(address, destKey) {
     const powerOutages = filterRoutePowerOutages(route.coordinates, cumulative);
     const stamp = Date.now();
 
-    mapHeadingEl.textContent = `Trip to ${dest.name} · ${route.miles.toFixed(1)} mi (~${route.minutes} min free-flow)`;
+    mapHeadingEl.textContent = goingHome
+      ? `Drive home from ${summit.name} · ${route.miles.toFixed(1)} mi (~${route.minutes} min free-flow)`
+      : `Trip to ${dest.name} · ${route.miles.toFixed(1)} mi (~${route.minutes} min free-flow)`;
     renderTripChecks(alerts, powerOutages);
     renderTripEstimate(start, dest, { ...route, coordinates: route.coordinates }, cumulative, alerts);
     renderTripOnMap(start, dest, route.coordinates, camResult.cameras, alerts, powerOutages, stamp);
@@ -1586,7 +1852,7 @@ async function runTrip(address, destKey) {
     }
     setStatus(
       (camResult.error ? "Camera list unavailable right now. " : "") +
-      `Found ${camResult.cameras.length} WSDOT cameras, ${alerts.length} road alert${alerts.length === 1 ? "" : "s"}, and ${powerOutages.length} nearby PSE outage${powerOutages.length === 1 ? "" : "s"} on your ${route.miles.toFixed(1)}-mile drive to ${dest.name}.`
+      `Found ${camResult.cameras.length} WSDOT cameras, ${alerts.length} road alert${alerts.length === 1 ? "" : "s"}, and ${powerOutages.length} nearby PSE outage${powerOutages.length === 1 ? "" : "s"} on your ${route.miles.toFixed(1)}-mile drive ${goingHome ? "home from " + summit.name : "to " + dest.name}.`
     );
   } catch (err) {
     setStatus(err.message || "Something went wrong. Please try again.", true);
@@ -1611,10 +1877,47 @@ form.addEventListener("submit", (e) => {
 
 destinationSelect.addEventListener("change", () => {
   selectedLiftArea = destinationSelect.value;
+  const note = document.getElementById("direction-note");
+  if (note) {
+    const summitName = (DESTINATIONS[destinationSelect.value] || DESTINATIONS.central).name;
+    note.textContent = tripDirection === "home"
+      ? "Drive home: from " + summitName + " back to your home address. Cameras and alerts are listed in the order you'll pass them on the way down."
+      : "Drive up: from your starting address to " + summitName + ".";
+  }
   if (liveData) renderMountainPanel(liveData);
 });
 
 refreshButton.addEventListener("click", refreshCameraImages);
+
+function setDirection(direction) {
+  tripDirection = direction;
+  const goingHome = direction === "home";
+  dirUpBtn.classList.toggle("active", !goingHome);
+  dirHomeBtn.classList.toggle("active", goingHome);
+  dirUpBtn.setAttribute("aria-pressed", String(!goingHome));
+  dirHomeBtn.setAttribute("aria-pressed", String(goingHome));
+  addressInput.placeholder = goingHome
+    ? "Home address, e.g. Maple Valley, WA 98042"
+    : "Starting address, e.g. Maple Valley, WA 98042";
+  goButton.textContent = goingHome ? "Show my drive home" : "Show my trip";
+  const note = document.getElementById("direction-note");
+  if (note) {
+    const summitName = (DESTINATIONS[destinationSelect.value] || DESTINATIONS.central).name;
+    note.textContent = goingHome
+      ? "Drive home: from " + summitName + " back to your home address. Cameras and alerts are listed in the order you'll pass them on the way down."
+      : "Drive up: from your starting address to " + summitName + ".";
+  }
+  destinationSelect.setAttribute("aria-label", goingHome ? "Summit base area you're leaving from" : "Destination");
+  renderLeaveBy();
+  // Flip an already-shown trip in place.
+  const address = addressInput.value.trim();
+  if (address && lastTripEstimate) runTrip(address, destinationSelect.value, direction);
+}
+dirUpBtn.addEventListener("click", () => setDirection("up"));
+dirHomeBtn.addEventListener("click", () => setDirection("home"));
+
+leavebyArriveEl.addEventListener("change", renderLeaveBy);
+leavebyBufferEl.addEventListener("change", renderLeaveBy);
 
 (async function init() {
   try {
@@ -1625,7 +1928,12 @@ refreshButton.addEventListener("click", refreshCameraImages);
       destinationSelect.value = savedDest;
       selectedLiftArea = savedDest;
     }
+    const savedArrive = localStorage.getItem("stc_arrive_by");
+    const savedBuffer = localStorage.getItem("stc_buffer_min");
+    if (savedArrive) leavebyArriveEl.value = savedArrive;
+    if (savedBuffer != null) leavebyBufferEl.value = savedBuffer;
   } catch {}
+  renderLeaveBy();
 
   initMap();
   renderRentalsSection();
