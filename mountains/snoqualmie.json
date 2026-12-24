@@ -1,0 +1,302 @@
+{
+  "id": "snoqualmie",
+  "name": "Snoqualmie",
+  "resort": "The Summit at Snoqualmie",
+  "short": "the Summit",
+  "accent": "#58b4ff",
+  "road": {
+    "type": "interstate",
+    "num": "90",
+    "label": "I-90"
+  },
+  "ridge": [
+    38,
+    46,
+    42,
+    60,
+    52,
+    74,
+    58,
+    66,
+    48,
+    70,
+    62,
+    84,
+    66,
+    58,
+    72,
+    54,
+    62,
+    44,
+    50,
+    36
+  ],
+  "pass": {
+    "id": 11,
+    "name": "Snoqualmie Pass (I-90)",
+    "slug": "snoqualmie",
+    "elevationFt": 3022
+  },
+  "center": [
+    47.4204,
+    -121.4138
+  ],
+  "zoom": 13,
+  "defaultDest": "central",
+  "destinations": [
+    {
+      "id": "central",
+      "name": "Summit Central",
+      "lat": 47.4204,
+      "lon": -121.4138,
+      "zoom": 15
+    },
+    {
+      "id": "west",
+      "name": "Summit West",
+      "lat": 47.4245,
+      "lon": -121.4275,
+      "zoom": 15
+    },
+    {
+      "id": "alpental",
+      "name": "Alpental",
+      "lat": 47.4435,
+      "lon": -121.4235,
+      "zoom": 15
+    },
+    {
+      "id": "east",
+      "name": "Summit East / Hyak",
+      "lat": 47.3935,
+      "lon": -121.3925,
+      "zoom": 15
+    }
+  ],
+  "jumps": [
+    {
+      "name": "West",
+      "dest": "west"
+    },
+    {
+      "name": "Central",
+      "dest": "central"
+    },
+    {
+      "name": "Silver Fir",
+      "lat": 47.4126,
+      "lon": -121.4048,
+      "zoom": 15
+    },
+    {
+      "name": "East / Hyak",
+      "dest": "east"
+    },
+    {
+      "name": "Alpental",
+      "dest": "alpental"
+    }
+  ],
+  "nws": {
+    "grid": "PDT/63,197"
+  },
+  "nwac": {
+    "zone": "Snoqualmie Pass",
+    "slug": "snoqualmie-pass"
+  },
+  "report": {
+    "adapter": "reportpal",
+    "url": "https://www.summitatsnoqualmie.com/api/reportpal?resortName=ss&useStaging=false&useReportPal=true",
+    "areaIds": {
+      "Summit Central": "central",
+      "Summit West": "west",
+      "Alpental": "alpental",
+      "Summit East": "east"
+    }
+  },
+  "links": {
+    "report": "https://www.summitatsnoqualmie.com/mountain-report",
+    "maps": "https://www.summitatsnoqualmie.com/trail-maps",
+    "parking": "https://www.summitatsnoqualmie.com/parking-guide",
+    "webcams": "https://www.summitatsnoqualmie.com/webcams"
+  },
+  "corridor": {
+    "label": "I-90 pass corridor",
+    "upId": 114,
+    "downId": 115,
+    "join": {
+      "name": "North Bend",
+      "lat": 47.4732,
+      "lon": -121.7514
+    },
+    "summit": {
+      "lat": 47.4243,
+      "lon": -121.4207
+    },
+    "approach": {
+      "name": "Eastside I-90 delay near Issaquah",
+      "ids": [
+        5,
+        74
+      ],
+      "lat": 47.5301,
+      "lon": -122.0326
+    }
+  },
+  "utilities": [
+    {
+      "id": "pse",
+      "name": "Puget Sound Energy",
+      "short": "PSE",
+      "url": "https://www.pse.com/outage/outage-map",
+      "live": true
+    }
+  ],
+  "webcams": {
+    "credit": "Summit at Snoqualmie",
+    "cams": [
+      {
+        "id": "alpental-base",
+        "name": "Alpental - Base Area",
+        "tag": "24/7 stream",
+        "kind": "youtube",
+        "youtube_id": "8wk81COX2cg",
+        "embed": "https://camstreamer.com/embed/NGuSbRSJyOJLLfafRPZsW8AR5KwumAsKQehw7Gwy"
+      },
+      {
+        "id": "alpental-mid",
+        "name": "Alpental - Mid Mountain",
+        "tag": "24/7 stream",
+        "kind": "youtube",
+        "youtube_id": "c_XLrUYV8tk",
+        "embed": "https://camstreamer.com/embed/1YTKigZZMcTdoGQChDNXgUCOKbiPlb1IpAszCo7p"
+      },
+      {
+        "id": "alpental-top",
+        "name": "Alpental - Top",
+        "tag": "live sometimes",
+        "kind": "youtube",
+        "youtube_id": "gaBx5htRO9U",
+        "embed": "https://camstreamer.com/embed/a9V1ciODovvZjDVJ7ySHFMBhfRq5Z8Dhs4wYbBMw"
+      },
+      {
+        "id": "summit-west",
+        "name": "Summit West - Base Area",
+        "tag": "24/7 stream",
+        "kind": "youtube",
+        "youtube_id": "vhO8nNqg9iw",
+        "embed": "https://camstreamer.com/embed/PZyoJBnQWsgYwwHoRAmjihHkxPi4lD8yZSOFkJZk"
+      },
+      {
+        "id": "summit-central-base",
+        "name": "Summit Central - Base Area",
+        "tag": "live sometimes",
+        "kind": "youtube",
+        "youtube_id": "fXXy6_HGi0c",
+        "embed": "https://camstreamer.com/embed/fd40qLVRwed5kxqpbDiphgPpYnRZRoEP9bCGBE20"
+      },
+      {
+        "id": "summit-central-top",
+        "name": "Summit Central - Top",
+        "tag": "24/7 stream",
+        "kind": "youtube",
+        "youtube_id": "w4Sno8NIjmU",
+        "embed": "https://camstreamer.com/embed/QmtJtO3Wu8E9ENHmhB7piw3WgETrtRAW18bz69ib"
+      },
+      {
+        "id": "silver-fir-base",
+        "name": "Silver Fir - Base Area",
+        "tag": "24/7 stream",
+        "kind": "youtube",
+        "youtube_id": "H7HwsNLqVC8",
+        "embed": "https://camstreamer.com/embed/QOEw0n5iYoDuo29nGI2ROCZhB3nwB2KSF5jEPy99"
+      }
+    ]
+  },
+  "chains": {
+    "summary": "WSDOT marks chain-up and chain-off areas on I-90 around the pass (MP 52). Never chain up on the highway shoulder.",
+    "zones": [
+      {
+        "id": "eb34",
+        "name": "Eastbound MP 34 (Edgewick / North Bend)",
+        "lat": 47.4795,
+        "lon": -121.7418,
+        "note": "Early chain-up area east of North Bend for when snow reaches lower elevations. Exits 31 and 32, just before it, are the last full services."
+      },
+      {
+        "id": "eb47",
+        "name": "Eastbound MP 47 (Denny Creek / Tinkham)",
+        "lat": 47.4067,
+        "lon": -121.4848,
+        "note": "Main eastbound chain-up area, about 5 miles west of the summit."
+      },
+      {
+        "id": "wb56",
+        "name": "Westbound MP 56 (Gold Creek / Hyak)",
+        "lat": 47.3869,
+        "lon": -121.3679,
+        "note": "Main westbound chain-up area, about 4 miles east of the summit."
+      }
+    ],
+    "map": "https://wsdot.wa.gov/publications/fulltext/winter/chain-up.pdf"
+  },
+  "rentals": {
+    "span": "Bellevue to the Summit",
+    "shops": [
+      {
+        "id": "sturtevants-bellevue",
+        "name": "Sturtevant’s (Christy Sports), Bellevue",
+        "address": "13131 NE 20th St, Bellevue, WA 98005",
+        "lat": 47.62765,
+        "lon": -122.16489,
+        "note": "Ski and snowboard rentals, boot fitting and tuning near I-405 and SR 520.",
+        "url": "https://www.christysports.com/store-locations/sturtevants.html"
+      },
+      {
+        "id": "rei-issaquah",
+        "name": "REI Issaquah",
+        "address": "735 NW Gilman Blvd, Issaquah, WA 98027",
+        "lat": 47.5415,
+        "lon": -122.04812,
+        "note": "Off I-90 Exit 15. Ski and board rentals, snowshoes and a tune shop.",
+        "url": "https://www.rei.com/stores/issaquah/ski-snowboard-shop"
+      },
+      {
+        "id": "pro-ski-north-bend",
+        "name": "Pro Ski & Mountain Service, North Bend",
+        "address": "112 W 2nd St, North Bend, WA 98045",
+        "lat": 47.49597,
+        "lon": -121.78534,
+        "note": "Last local ski and backcountry shop before the pass, off I-90 Exit 31.",
+        "url": "https://www.facebook.com/proskiservice"
+      },
+      {
+        "id": "summit-rentals",
+        "name": "The Summit at Snoqualmie rentals",
+        "address": "1001 WA-906, Snoqualmie Pass, WA 98068",
+        "lat": 47.4204,
+        "lon": -121.4138,
+        "note": "On-mountain rentals at West, Central, Silver Fir and Alpental. Reserve online ahead of weekends.",
+        "url": "https://www.summitatsnoqualmie.com/rentals/ski-snowboard-rentals"
+      }
+    ]
+  },
+  "parking": {
+    "title": "Summit paid parking",
+    "pill": "Paid parking Fri to Sun",
+    "body": [
+      "Paid permits are required 6:00 AM to 9:00 PM, Friday to Sunday (Nov 20 to Apr 30), plus the Dec 18 to Jan 3 holidays, MLK Day and Presidents Day.",
+      "Summit passholders register plates online. Everyone else buys a daily permit."
+    ],
+    "link": "Official parking guide"
+  },
+  "extras": [
+    {
+      "title": "WA Sno-Park permits",
+      "body": "State Sno-Parks for tubing, snowshoeing and Nordic skiing need a Sno-Park permit, separate from resort parking. Buy it online before you lose cell service.",
+      "url": "https://parks.wa.gov/winter",
+      "link": "Buy a Sno-Park permit"
+    }
+  ],
+  "gasNote": "Issaquah Exit 15 and North Bend Exits 31 and 32"
+}

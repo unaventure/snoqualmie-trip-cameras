@@ -1,0 +1,201 @@
+{
+  "id": "crystal",
+  "name": "Crystal",
+  "resort": "Crystal Mountain",
+  "short": "Crystal",
+  "accent": "#b9a2ff",
+  "road": {
+    "type": "state",
+    "num": "410",
+    "label": "SR 410"
+  },
+  "ridge": [
+    26,
+    34,
+    48,
+    44,
+    62,
+    58,
+    76,
+    90,
+    96,
+    88,
+    74,
+    80,
+    64,
+    70,
+    56,
+    60,
+    46,
+    38,
+    42,
+    30
+  ],
+  "pass": {
+    "id": 5,
+    "name": "Crystal to Greenwater (SR 410)",
+    "slug": "crystal-to-greenwater",
+    "elevationFt": 2600
+  },
+  "center": [
+    46.933,
+    -121.488
+  ],
+  "zoom": 14,
+  "defaultDest": "base",
+  "destinations": [
+    {
+      "id": "base",
+      "name": "Crystal Mountain base area",
+      "lat": 46.9354,
+      "lon": -121.4747,
+      "zoom": 15
+    }
+  ],
+  "jumps": [
+    {
+      "name": "Base area",
+      "dest": "base"
+    },
+    {
+      "name": "Gondola top",
+      "lat": 46.9356,
+      "lon": -121.5007,
+      "zoom": 15
+    },
+    {
+      "name": "Chair 6",
+      "lat": 46.92535,
+      "lon": -121.50338,
+      "zoom": 15
+    }
+  ],
+  "nws": {
+    "grid": "SEW/145,31"
+  },
+  "nwac": {
+    "zone": "West Slopes South",
+    "slug": "west-slopes-south"
+  },
+  "report": {
+    "adapter": "page-alert",
+    "url": "https://www.crystalmountainresort.com/the-mountain/mountain-report-and-webcams",
+    "selector": "alert-content"
+  },
+  "reportNote": "Crystal publishes its lift-by-lift status only on its own site, so this panel shows the resort’s latest operations alert.",
+  "links": {
+    "report": "https://www.crystalmountainresort.com/the-mountain/mountain-report-and-webcams",
+    "maps": "https://www.crystalmountainresort.com/the-mountain/mountain-report-and-webcams",
+    "parking": "https://www.crystalmountainresort.com/plan-your-trip/parking-and-shuttle-information",
+    "webcams": "https://www.crystalmountainresort.com/the-mountain/mountain-report-and-webcams/webcams"
+  },
+  "corridor": null,
+  "utilities": [
+    {
+      "id": "pse",
+      "name": "Puget Sound Energy",
+      "short": "PSE",
+      "url": "https://www.pse.com/outage/outage-map",
+      "live": true
+    }
+  ],
+  "webcams": {
+    "credit": "Crystal Mountain",
+    "cams": [
+      {
+        "id": "snowstake",
+        "name": "Snow Stake (mid-mountain)",
+        "tag": "live at resort",
+        "kind": "link",
+        "link": "https://www.crystalmountainresort.com/the-mountain/mountain-report-and-webcams/webcams"
+      },
+      {
+        "id": "rainier",
+        "name": "Mt. Rainier",
+        "tag": "live at resort",
+        "kind": "link",
+        "link": "https://www.crystalmountainresort.com/the-mountain/mountain-report-and-webcams/webcams"
+      },
+      {
+        "id": "chair6",
+        "name": "Top of Chair 6 (7,002 ft)",
+        "tag": "live at resort",
+        "kind": "link",
+        "link": "https://www.crystalmountainresort.com/the-mountain/mountain-report-and-webcams/webcams"
+      },
+      {
+        "id": "goldhills",
+        "name": "Gold Hills (5,044 ft)",
+        "tag": "live at resort",
+        "kind": "link",
+        "link": "https://www.crystalmountainresort.com/the-mountain/mountain-report-and-webcams/webcams"
+      },
+      {
+        "id": "northway",
+        "name": "Northway (6,776 ft)",
+        "tag": "live at resort",
+        "kind": "link",
+        "link": "https://www.crystalmountainresort.com/the-mountain/mountain-report-and-webcams/webcams"
+      },
+      {
+        "id": "360",
+        "name": "Summit 360",
+        "tag": "360° panorama",
+        "kind": "link",
+        "link": "https://crystalmountainresort.roundshot.com/summit/",
+        "action": "Open the 360° view"
+      }
+    ]
+  },
+  "chains": {
+    "summary": "Chain controls on SR 410 start at Enumclaw (MP 25). The Crystal Mountain Blvd turnoff is at MP 57, where the highway closes for winter. Put chains on well off the road, never on the shoulder.",
+    "zones": []
+  },
+  "rentals": {
+    "span": "Enumclaw to the mountain",
+    "shops": [
+      {
+        "id": "enumclaw-ski",
+        "name": "Enumclaw Ski & Mountain",
+        "address": "240 Roosevelt Ave E, Enumclaw, WA 98022",
+        "lat": 47.19911,
+        "lon": -121.97669,
+        "note": "On SR 410 on the way up, with daily and seasonal ski and board rentals.",
+        "url": "https://skiandbicycle.com/"
+      },
+      {
+        "id": "crystal-rentals",
+        "name": "Crystal Mountain Rental Shop",
+        "address": "33914 Crystal Mountain Blvd, Enumclaw, WA 98022",
+        "lat": 46.9354,
+        "lon": -121.4747,
+        "note": "On-mountain rentals at the base.",
+        "url": "https://www.crystalmountainresort.com/"
+      }
+    ]
+  },
+  "parking": {
+    "title": "Crystal parking",
+    "pill": "Reserve weekends and holidays before noon",
+    "body": [
+      "Reservations are required for arrivals before noon on Saturdays, Sundays and holidays (Dec 28 to Jan 1, MLK Day, Presidents Day), through Mar 28, 2027.",
+      "Free within seven days if you have lift access, otherwise $10. Arriving without one can cost $30, if there is space."
+    ],
+    "link": "Parking and shuttle details"
+  },
+  "extras": [
+    {
+      "title": "Crystal Express shuttle",
+      "body": "Free with a reservation from the Enumclaw Expo Center on weekends and holidays, Dec 26 to the end of March. Leaves 6:30, 7:30, 8:00 and 9:00 AM.",
+      "url": "https://www.crystalmountainresort.com/plan-your-trip/parking-and-shuttle-information",
+      "link": "Reserve the shuttle"
+    },
+    {
+      "title": "WA Sno-Park permits",
+      "body": "State Sno-Parks for tubing, snowshoeing and Nordic skiing need a Sno-Park permit, separate from resort parking. Buy it online before you lose cell service.",
+      "url": "https://parks.wa.gov/winter",
+      "link": "Buy a Sno-Park permit"
+    }
+  ],
+  "gasNote": "Enumclaw and Greenwater"
+}

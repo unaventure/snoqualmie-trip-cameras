@@ -1,0 +1,179 @@
+{
+  "id": "bluewood",
+  "name": "Bluewood",
+  "resort": "Ski Bluewood",
+  "short": "Bluewood",
+  "accent": "#6ee7d8",
+  "road": {
+    "type": "us",
+    "num": "12",
+    "label": "US 12 to Dayton"
+  },
+  "ridge": [
+    31,
+    48,
+    59,
+    57,
+    58,
+    70,
+    79,
+    74,
+    78,
+    87,
+    72,
+    86,
+    77,
+    68,
+    68,
+    55,
+    54,
+    54,
+    42,
+    33
+  ],
+  "pass": null,
+  "center": [
+    46.0809,
+    -117.8591
+  ],
+  "zoom": 14,
+  "defaultDest": "base",
+  "destinations": [
+    {
+      "id": "base",
+      "name": "Bluewood base area",
+      "lat": 46.0809,
+      "lon": -117.8591,
+      "zoom": 15
+    }
+  ],
+  "jumps": [
+    {
+      "name": "Base area",
+      "dest": "base"
+    }
+  ],
+  "nws": {
+    "grid": "PDT/165,113"
+  },
+  "nwac": null,
+  "report": {
+    "adapter": "page-text",
+    "name": "Bluewood",
+    "pages": {
+      "main": "https://bluewood.com/conditions"
+    },
+    "values": {
+      "h24": [
+        "main",
+        "24-hour snow \\| ([\\d.]+)"
+      ],
+      "h48": [
+        "main",
+        "48-hour snow \\| ([\\d.]+)"
+      ],
+      "base": [
+        "main",
+        "Base report \\| 24-hour.*?Snow depth \\| ([\\d.]+)"
+      ],
+      "summit": [
+        "main",
+        "Summit report \\| 24-hour.*?Snow depth \\| ([\\d.]+)"
+      ],
+      "conditions": [
+        "main",
+        "Primary surface \\| ([^|]+)"
+      ],
+      "asOf": [
+        "main",
+        "Last updated \\| ([A-Z][a-z]+ \\d[^|]+)"
+      ]
+    },
+    "note": {
+      "page": "main",
+      "after": "\\+ UPDATES\\. \\|",
+      "before": "GOOD TO KNOW"
+    }
+  },
+  "reportNote": "Bluewood doesn’t post lift status. The mountain runs on its own generator, so its cameras stop when it’s closed.",
+  "links": {
+    "report": "https://bluewood.com/conditions",
+    "maps": "https://bluewood.com/wp-content/uploads/2025/10/trail-map-optimized-scaled.jpg",
+    "parking": "https://bluewood.com/parking-guide",
+    "webcams": "https://bluewood.com/conditions"
+  },
+  "corridor": null,
+  "utilities": [
+    {
+      "id": "pse",
+      "name": "Puget Sound Energy",
+      "short": "PSE",
+      "url": "https://www.pse.com/outage/outage-map",
+      "live": true
+    },
+    {
+      "id": "pacific-power",
+      "live": false,
+      "short": "Pacific Power",
+      "name": "Pacific Power",
+      "url": "https://www.pacificpower.net"
+    }
+  ],
+  "webcams": {
+    "credit": "Ski Bluewood",
+    "cams": [
+      {
+        "id": "base-area",
+        "name": "Base area",
+        "tag": "recent still",
+        "kind": "link",
+        "snapshot": "https://cameraftpapi.drivehq.com/api/Camera/LastImageaspx/shareID17403629/bwdbase.jpg",
+        "link": "https://bluewood.com/conditions"
+      },
+      {
+        "id": "summit",
+        "name": "Summit",
+        "tag": "recent still",
+        "kind": "link",
+        "snapshot": "https://cameraftpapi.drivehq.com/api/Camera/LastImageaspx/shareID17403860/bwdsummit.jpg",
+        "link": "https://bluewood.com/conditions"
+      }
+    ]
+  },
+  "chains": {
+    "summary": "The only way up is North Touchet Road, about 21 miles from Dayton. WSDOT posts no chain controls or pass report for it, so carry chains.",
+    "zones": []
+  },
+  "rentals": {
+    "span": "at the mountain",
+    "shops": [
+      {
+        "id": "bluewood-rentals",
+        "lat": 46.0809,
+        "lon": -117.8591,
+        "name": "Bluewood rentals",
+        "address": "2000 N Touchet Rd, Dayton, WA 99328",
+        "note": "In the Hub, next to the drop-off zone.",
+        "url": "https://bluewood.com/rentals"
+      }
+    ]
+  },
+  "parking": {
+    "title": "Bluewood parking",
+    "pill": "",
+    "body": [
+      "All parking is free. The main lot often fills by 10:00 AM on busy weekends and holidays.",
+      "When it’s full, unload by the rental building, then park at Lot B, about 15 minutes down the mountain, and take the free shuttle back."
+    ],
+    "link": "Parking details"
+  },
+  "extras": [
+    {
+      "title": "WA Sno-Park permits",
+      "body": "State Sno-Parks for tubing, snowshoeing and Nordic skiing need a Sno-Park permit, separate from resort parking. Buy it online before you lose cell service.",
+      "url": "https://parks.wa.gov/winter",
+      "link": "Buy a Sno-Park permit"
+    }
+  ],
+  "gasNote": "Dayton"
+}

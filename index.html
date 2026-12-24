@@ -3,883 +3,140 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Snoqualmie Trip Cameras &amp; Pass Check</title>
-<meta name="description" content="Enter your starting address to see WSDOT traffic cameras in driving order, an interactive route &amp; Snoqualmie mountain trail map, live pass restrictions, lift status, crashes, closures, power outages, NOAA summit weather, NWAC avalanche danger, gas/EV, coffee, and ski rentals.">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<style>
-  :root {
-    color-scheme: dark;
-    --bg: #0b121c;
-    --surface: #131f2e;
-    --surface-2: #19283a;
-    --border: #263a52;
-    --text: #e8eef5;
-    --muted: #98aec4;
-    --accent: #58b4ff;
-    --accent-btn: #1d578a;
-    --accent-btn-hover: #246aa7;
-    --ok: #22c55e;
-    --warn: #f59e0b;
-    --danger: #ef4444;
-    --police: #38bdf8;
-    --power: #facc15;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.45;
-  }
-  a { color: var(--accent); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  .wrap { max-width: 1280px; margin: 0 auto; padding: 0 1rem; }
-
-  header { padding: 1.05rem 0 .75rem; border-bottom: 1px solid var(--border); background: #0e1825; }
-  .header-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
-  h1 { font-size: 1.4rem; margin: 0; letter-spacing: -.01em; }
-  .subtitle { margin: .3rem 0 0; color: var(--muted); font-size: .9rem; }
-  .quick-links { display: flex; flex-wrap: wrap; gap: .7rem; font-size: .8rem; }
-
-  /* Top status strip */
-  .status-strip {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-    gap: .85rem;
-    margin: 1rem 0 .85rem;
-  }
-  .panel {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: .9rem 1rem;
-  }
-  .panel-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: .5rem;
-    margin-bottom: .5rem;
-  }
-  .panel-title {
-    font-size: .8rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: .05em;
-    color: var(--muted);
-    margin: 0;
-  }
-  .panel-meta { font-size: .75rem; color: var(--muted); }
-  .pass-headline { display: flex; flex-wrap: wrap; align-items: baseline; gap: .6rem; margin-bottom: .45rem; }
-  .pass-temp { font-size: 1.55rem; font-weight: 700; }
-  .pass-cond { font-size: .95rem; color: var(--text); }
-  .restriction-box {
-    background: rgba(245, 158, 11, 0.12);
-    border: 1px solid rgba(245, 158, 11, 0.45);
-    border-radius: 8px;
-    padding: .5rem .7rem;
-    margin: .4rem 0;
-    font-size: .85rem;
-  }
-  .restriction-box.clear { background: rgba(34, 197, 94, 0.1); border-color: rgba(34, 197, 94, 0.35); }
-  .restriction-box strong { color: #fde68a; }
-  .restriction-box.clear strong { color: #86efac; }
-  .travel-times { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .5rem; }
-  .tt-chip {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 7px;
-    padding: .28rem .52rem;
-    font-size: .79rem;
-  }
-  .tt-delay { color: #fca5a5; font-weight: 600; }
-  .tt-normal { color: #86efac; }
-
-  .nws-alert-banner {
-    background: rgba(239, 68, 68, 0.15);
-    border: 1px solid rgba(239, 68, 68, 0.5);
-    border-radius: 8px;
-    padding: .45rem .65rem;
-    margin-bottom: .5rem;
-    font-size: .83rem;
-    color: #fecaca;
-  }
-  .weather-periods { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: .45rem; }
-  .weather-period {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: .48rem .58rem;
-    font-size: .81rem;
-  }
-  .weather-period .wp-name { font-weight: 700; color: var(--text); }
-  .weather-period .wp-temp { color: var(--accent); font-weight: 600; }
-  .weather-period .wp-short { color: var(--muted); font-size: .77rem; margin-top: .12rem; }
-
-  /* Go / Caution / No-Go verdict banner */
-  .verdict {
-    border-radius: 12px;
-    border: 1px solid var(--border);
-    padding: .9rem 1rem;
-    margin: 0 0 1rem;
-    background: var(--surface);
-  }
-  .verdict.go { background: rgba(34, 197, 94, 0.12); border-color: rgba(34, 197, 94, 0.55); }
-  .verdict.caution { background: rgba(245, 158, 11, 0.13); border-color: rgba(245, 158, 11, 0.6); }
-  .verdict.nogo { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.65); }
-  .verdict-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .6rem; }
-  .verdict-word { font-size: 1.7rem; font-weight: 800; letter-spacing: .01em; }
-  .verdict.go .verdict-word { color: #4ade80; }
-  .verdict.caution .verdict-word { color: #fbbf24; }
-  .verdict.nogo .verdict-word { color: #f87171; }
-  .verdict-line { font-size: .98rem; }
-  .verdict-reasons { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .55rem; }
-  .verdict-reason {
-    background: rgba(0, 0, 0, 0.25);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: .22rem .6rem;
-    font-size: .8rem;
-  }
-  .verdict-meta { margin-top: .5rem; font-size: .75rem; color: var(--muted); }
-
-  /* Leave-by planner banner */
-  .leaveby {
-    border-radius: 12px;
-    border: 1px solid rgba(88, 180, 255, 0.5);
-    background: rgba(88, 180, 255, 0.1);
-    padding: .9rem 1rem;
-    margin: 0 0 1rem;
-  }
-  .leaveby-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .6rem; }
-  .leaveby-word { font-size: 1.7rem; font-weight: 800; color: var(--accent); }
-  .leaveby-line { font-size: .98rem; }
-  .leaveby-controls {
-    display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center;
-    margin-top: .6rem; font-size: .85rem; color: var(--muted);
-  }
-  .leaveby-controls input, .leaveby-controls select {
-    background: var(--surface-2); color: var(--text);
-    border: 1px solid var(--border); border-radius: 7px;
-    padding: .45rem .55rem; font-size: 1rem; color-scheme: dark; min-height: 44px;
-  }
-  .leaveby-controls[hidden] { display: none; }
-  .leaveby-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
-  .leaveby-actions[hidden] { display: none; }
-  .leaveby-action { min-height: 44px; padding: .5rem .9rem; border-radius: 999px; border: 1px solid var(--accent); background: transparent; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
-  .leaveby-meta { margin-top: .5rem; font-size: .75rem; color: var(--muted); }
-
-  /* Mountain Status, Lifts & NWAC Panel */
-  .mountain-panel { margin-bottom: 1rem; }
-  .mtn-stats-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: .55rem;
-    margin-bottom: .6rem;
-  }
-  .stat-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: .35rem;
-    padding: .3rem .62rem;
-    border-radius: 999px;
-    font-size: .8rem;
-    font-weight: 600;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-  }
-  .stat-pill.open { border-color: rgba(34,197,94,.5); background: rgba(34,197,94,.12); color: #86efac; }
-  .stat-pill.closed { border-color: rgba(239,68,68,.45); background: rgba(239,68,68,.12); color: #fecaca; }
-  .mtn-note p { margin: 0 0 .45rem; color: var(--text); }
-  .mtn-note p:last-child { margin-bottom: 0; }
-  .mtn-note .note-more { display: none; }
-  .mtn-note.expanded .note-more { display: block; }
-  .note-toggle {
-    margin-top: .45rem;
-    padding: .22rem .55rem;
-    font-size: .76rem;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    color: var(--accent);
-    cursor: pointer;
-  }
-  .eta-panel { margin-bottom: 1rem; border-color: #2b6ca3; }
-  .eta-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem .8rem; margin: .15rem 0 .35rem; }
-  .eta-time { font-size: 1.7rem; font-weight: 800; letter-spacing: -.01em; }
-  .eta-arrive { font-size: .95rem; color: var(--accent); font-weight: 600; }
-  .eta-basis { font-size: .84rem; color: var(--text); margin: .2rem 0; }
-  .eta-note { font-size: .78rem; color: var(--muted); margin: .2rem 0 .55rem; }
-  .eta-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
-  .eta-btn { display: inline-block; padding: .45rem .75rem; border-radius: 8px; background: var(--accent-btn); border: 1px solid #2b6ca3; color: #fff; font-weight: 600; font-size: .84rem; }
-  .eta-btn:hover { text-decoration: none; background: var(--accent-btn-hover); }
-  .mtn-note {
-    font-size: .83rem;
-    color: var(--muted);
-    background: var(--surface-2);
-    border-left: 3px solid var(--accent);
-    padding: .45rem .65rem;
-    border-radius: 6px;
-    margin: .5rem 0 .65rem;
-  }
-  .area-tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .6rem; }
-  .tab-btn {
-    padding: .32rem .68rem;
-    font-size: .8rem;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: var(--surface-2);
-    color: var(--muted);
-    cursor: pointer;
-    font-weight: 600;
-  }
-  .tab-btn.active { background: var(--accent-btn); border-color: var(--accent); color: #fff; }
-  .lifts-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
-    gap: .4rem;
-  }
-  .lift-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: .4rem;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: .38rem .58rem;
-    font-size: .8rem;
-  }
-  .lift-dot {
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    border-radius: 999px;
-    margin-right: .35rem;
-    flex-shrink: 0;
-  }
-  .lift-dot.open { background: var(--ok); }
-  .lift-dot.hold { background: var(--warn); }
-  .lift-dot.closed { background: var(--danger); }
-  .lift-status-txt { font-size: .74rem; color: var(--muted); white-space: nowrap; }
-  .mtn-links { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .65rem; font-size: .8rem; }
-
-  /* Trip Form */
-  .trip-bar {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: .85rem;
-    margin-bottom: 1rem;
-  }
-  form#trip-form { display: flex; flex-wrap: wrap; gap: .55rem; align-items: center; }
-  .direction-toggle { display: flex; gap: .35rem; margin-bottom: .35rem; }
-  .direction-note { margin: 0 0 .6rem; font-size: .8rem; color: var(--muted); }
-  .leaveby-title { font-size: .74rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; margin-bottom: .3rem; }
-  .leaveby.home-mode { border-color: var(--border); background: var(--surface); }
-  .leaveby.home-mode .leaveby-word { color: var(--text); font-size: 1.25rem; }
-  .verdict.stale { background: rgba(148, 163, 184, 0.12); border-color: rgba(148, 163, 184, 0.6); }
-  .verdict.stale .verdict-word { color: #cbd5e1; }
-  .direction-btn {
-    background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
-    border-radius: 999px; padding: .55rem .9rem; font-size: .9rem; cursor: pointer; flex: 1 1 0; min-height: 44px; font-weight: 600;
-  }
-  .direction-btn.active { background: var(--accent-btn); border-color: #2b6ca3; color: #fff; }
-  input, select, button {
-    font: inherit;
-    padding: .6rem .72rem;
-    border-radius: 8px;
-    border: 1px solid #35506e;
-    background: #162333;
-    color: var(--text);
-  }
-  input#address { flex: 1 1 250px; }
-  select#destination { flex: 0 1 185px; }
-  button { background: var(--accent-btn); border-color: #2b6ca3; cursor: pointer; font-weight: 600; }
-  button:hover:not(:disabled) { background: var(--accent-btn-hover); }
-  button.secondary { background: var(--surface-2); border-color: var(--border); font-weight: 500; }
-  button.secondary:hover:not(:disabled) { background: #21344a; }
-  button:disabled { opacity: .55; cursor: wait; }
-  #status { margin: .5rem 0 0; min-height: 1.25em; font-size: .86rem; color: var(--muted); }
-  #status.error { color: #fca5a5; }
-
-  /* Trip Checks Summary Bar */
-  .checks-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: .65rem;
-    margin-bottom: 1rem;
-  }
-  .check-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: .62rem .78rem;
-    display: flex;
-    flex-direction: column;
-    gap: .18rem;
-  }
-  .check-card.has-danger { border-color: rgba(239, 68, 68, 0.55); background: rgba(239, 68, 68, 0.08); }
-  .check-card.has-warn { border-color: rgba(245, 158, 11, 0.55); background: rgba(245, 158, 11, 0.08); }
-  .check-card.has-police { border-color: rgba(56, 189, 248, 0.5); background: rgba(56, 189, 248, 0.08); }
-  .check-card.has-power { border-color: rgba(250, 204, 21, 0.5); background: rgba(250, 204, 21, 0.07); }
-  .check-label { font-size: .74rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 700; }
-  .check-value { font-size: 1.02rem; font-weight: 700; }
-  .check-sub { font-size: .76rem; color: var(--muted); }
-
-  /* Map Section */
-  .map-panel {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    overflow: hidden;
-    margin-bottom: 1.2rem;
-  }
-  .map-toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: .55rem;
-    padding: .65rem .9rem;
-    border-bottom: 1px solid var(--border);
-    background: var(--surface-2);
-  }
-  .map-toolbar h2 { font-size: .98rem; margin: 0; }
-  .map-mode-btns { display: flex; flex-wrap: wrap; gap: .35rem; }
-  .map-mode-btn {
-    padding: .3rem .65rem;
-    font-size: .79rem;
-    border-radius: 7px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text);
-    cursor: pointer;
-    font-weight: 600;
-  }
-  .map-mode-btn.active { background: var(--accent-btn); border-color: var(--accent); color: #fff; }
-  .map-subbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: .5rem;
-    padding: .48rem .9rem;
-    border-bottom: 1px solid var(--border);
-    background: #101b29;
-    font-size: .79rem;
-  }
-  .map-toggles { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; }
-  .map-toggles label { display: inline-flex; align-items: center; gap: .28rem; cursor: pointer; user-select: none; color: var(--text); }
-  .mtn-jumps { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
-  .jump-btn {
-    padding: .22rem .52rem;
-    font-size: .75rem;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: var(--surface-2);
-    color: var(--accent);
-    cursor: pointer;
-    font-weight: 600;
-  }
-  .jump-btn:hover { background: #21344a; }
-  #trip-map { width: 100%; height: 430px; background: #0d1622; }
-  @media (max-width: 640px) { #trip-map { height: 345px; } }
-  #poi-status { font-size: .75rem; color: var(--muted); }
-
-  /* Custom Leaflet markers */
-  .cam-pin {
-    background: #1d578a;
-    color: #fff;
-    border: 2px solid #e8eef5;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 2px 6px rgba(0,0,0,.45);
-  }
-  .alert-pin {
-    border-radius: 999px;
-    border: 2px solid #fff;
-    color: #fff;
-    font-size: 12px;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 2px 6px rgba(0,0,0,.5);
-  }
-  .alert-pin.crash, .alert-pin.closure { background: #dc2626; }
-  .alert-pin.police { background: #0284c7; }
-  .alert-pin.restriction, .alert-pin.incident, .alert-pin.construction { background: #d97706; }
-  .power-pin, .poi-pin {
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 800;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 2px 5px rgba(0,0,0,.45);
-  }
-  .power-pin { background: #eab308; color: #111827; border: 2px solid #111827; }
-  .poi-pin.chain { background: #f97316; color: #fff; border: 2px solid #fff; }
-  .poi-pin.rental { background: #8b5cf6; color: #fff; border: 2px solid #fff; }
-  .poi-pin.fuel { background: #10b981; color: #052e16; border: 2px solid #fff; }
-  .poi-pin.coffee { background: #b45309; color: #fff; border: 2px solid #fde68a; }
-
-  .leaflet-popup-content-wrapper { background: #131f2e; color: #e8eef5; border: 1px solid #35506e; }
-  .leaflet-popup-tip { background: #131f2e; }
-  .popup-cam img { width: 220px; max-width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 6px; margin: .4rem 0; display: block; background: #000; }
-  .popup-btn {
-    display: inline-block;
-    margin-top: .3rem;
-    padding: .3rem .55rem;
-    font-size: .78rem;
-    background: #1d578a;
-    color: #fff;
-    border: 0;
-    border-radius: 6px;
-    cursor: pointer;
-  }
-
-  /* Section heads & Alert list */
-  .section-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: .5rem;
-    margin: 1.25rem 0 .6rem;
-  }
-  .section-head h2 { font-size: 1.12rem; margin: 0; }
-  .section-head .hint { font-size: .82rem; color: var(--muted); }
-  .alerts-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: .7rem;
-    margin-bottom: 1.2rem;
-  }
-  .alert-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--warn);
-    border-radius: 10px;
-    padding: .68rem .82rem;
-    font-size: .85rem;
-  }
-  .alert-card.crash, .alert-card.closure { border-left-color: var(--danger); }
-  .alert-card.police { border-left-color: var(--police); }
-  .alert-card.power { border-left-color: var(--power); }
-  .alert-card-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .28rem; }
-  .badge {
-    display: inline-block;
-    padding: .14rem .44rem;
-    border-radius: 999px;
-    font-size: .71rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: .03em;
-    background: var(--surface-2);
-    color: var(--text);
-  }
-  .badge.crash, .badge.closure { background: rgba(239,68,68,.22); color: #fecaca; }
-  .badge.police { background: rgba(56,189,248,.22); color: #bae6fd; }
-  .badge.restriction { background: rgba(245,158,11,.22); color: #fde68a; }
-  .badge.power { background: rgba(250,204,21,.22); color: #fef08a; }
-  .alert-meta { font-size: .75rem; color: var(--muted); }
-  .alert-msg { margin: .25rem 0 .45rem; color: var(--text); }
-  .mini-btn {
-    padding: .24rem .52rem;
-    font-size: .75rem;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    color: var(--accent);
-    cursor: pointer;
-    display: inline-block;
-  }
-  .mini-btn:hover { background: #21344a; text-decoration: none; }
-
-  /* Camera Grids */
-  .cam-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: .9rem;
-    margin-bottom: 1.4rem;
-  }
-  section.cam {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    overflow: hidden;
-    transition: border-color .2s, box-shadow .2s;
-  }
-  section.cam.highlight { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(88, 180, 255, 0.35); }
-  section.cam .cam-head { padding: .52rem .75rem; display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
-  section.cam h3 { font-size: .91rem; margin: 0; font-weight: 600; display: flex; align-items: center; gap: .4rem; }
-  .cam-num {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 1.45rem;
-    height: 1.45rem;
-    padding: 0 .3rem;
-    border-radius: 999px;
-    background: #1d578a;
-    color: #fff;
-    font-size: .73rem;
-    font-weight: 700;
-  }
-  .cam-actions { display: flex; align-items: center; gap: .42rem; flex-shrink: 0; }
-  .cam-mile { color: var(--muted); font-size: .77rem; white-space: nowrap; }
-  .frame { position: relative; aspect-ratio: 16 / 9; background: #000; }
-  .frame img, .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; }
-  .frame button.play-btn {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, .35);
-    color: #fff;
-    border: 0;
-    border-radius: 0;
-    font-size: .98rem;
-    font-weight: 600;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .frame button.play-btn:hover { background: rgba(0, 0, 0, .5); }
-  .cam-foot {
-    padding: .38rem .75rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: .75rem;
-    color: var(--muted);
-    border-top: 1px solid rgba(38, 58, 82, .6);
-  }
-
-  /* Collapsible Rider Essentials */
-  .essentials { display: flex; flex-direction: column; gap: .65rem; margin: 1.2rem 0 1.6rem; }
-  details.ess-box {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    overflow: hidden;
-  }
-  details.ess-box summary {
-    padding: .75rem .95rem;
-    font-weight: 700;
-    font-size: .95rem;
-    cursor: pointer;
-    list-style: none;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: var(--surface-2);
-  }
-  details.ess-box summary::-webkit-details-marker { display: none; }
-  details.ess-box summary::after { content: "▾"; color: var(--muted); font-size: .9rem; }
-  details.ess-box[open] summary::after { content: "▴"; }
-  .ess-body { padding: .85rem .95rem; font-size: .86rem; }
-  .ess-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .7rem; }
-  .ess-card {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: .65rem .78rem;
-  }
-  .ess-card h4 { margin: 0 0 .25rem; font-size: .92rem; }
-  .ess-card p { margin: .2rem 0; color: var(--muted); font-size: .81rem; }
-  .rules-table { width: 100%; border-collapse: collapse; font-size: .82rem; margin-top: .5rem; }
-  .rules-table th, .rules-table td {
-    text-align: left;
-    padding: .45rem .55rem;
-    border-bottom: 1px solid var(--border);
-    vertical-align: top;
-  }
-  .rules-table th { color: var(--muted); font-weight: 600; }
-
-  footer {
-    border-top: 1px solid var(--border);
-    padding: 1.15rem 0 2rem;
-    margin-top: .5rem;
-    color: var(--muted);
-    font-size: .81rem;
-  }
-  footer p { margin: .35rem 0; }
-</style>
+<title>Mountain Trip Cameras</title>
+<meta name="description" content="Pick a ski area in Washington or on Vancouver Island and enter your address: live pass restrictions, lifts, snow, avalanche danger, power outages and every WSDOT camera on your drive, in driving order.">
+<meta name="theme-color" content="#0b121c">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/leaflet/leaflet.css">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
+<a class="skip" href="#verdict">Skip to today’s call</a>
+<header id="hero">
+  <svg id="ridges" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1000 220"></svg>
+  <canvas id="snowfall" aria-hidden="true"></canvas>
   <div class="wrap">
-    <div class="header-row">
-      <h1>Snoqualmie Trip Cameras</h1>
-      <nav class="quick-links" aria-label="Official live links">
-        <a href="https://wsdot.com/travel/real-time/mountainpasses/snoqualmie" target="_blank" rel="noopener">WSDOT Pass</a>
-        <a href="https://www.summitatsnoqualmie.com/mountain-report" target="_blank" rel="noopener">Summit Report</a>
-        <a href="https://www.summitatsnoqualmie.com/trail-maps" target="_blank" rel="noopener">Trail Maps</a>
-        <a href="https://www.summitatsnoqualmie.com/parking-guide" target="_blank" rel="noopener">Parking</a>
-        <a href="https://www.waze.com/live-map/directions?to=ll.47.4204%2C-121.4138" target="_blank" rel="noopener">Waze</a>
-        <a href="https://www.pse.com/outage/outage-map" target="_blank" rel="noopener">PSE Outages</a>
-      </nav>
-    </div>
-    <p class="subtitle">6 AM Snoqualmie Pass check: live WSDOT restrictions, lift status, interactive route &amp; ski trail map, cameras in driving order, crashes, closures, power outages, NOAA weather, and Summit webcams.</p>
+    <div class="brand"><h1>Mountain Trip Cameras</h1><p>The 6 AM check before you drive to the snow</p></div>
+    <nav id="board" class="board" aria-label="Choose a mountain"></nav>
   </div>
 </header>
 
-<div class="wrap">
-  <!-- Live Lifts Running Today, Snowfall & NWAC Avalanche Danger -->
-  <section class="panel mountain-panel" id="mountain-panel" aria-label="Lifts running today and mountain status">
-    <div class="panel-head">
-      <h2 class="panel-title">Summit at Snoqualmie · Lifts Running Today &amp; Snow Report</h2>
-      <span class="panel-meta" id="mtn-updated">Loading…</span>
-    </div>
-    <div id="mtn-body">Loading live lift status, snowfall, and NWAC avalanche danger…</div>
+<main class="wrap">
+  <div class="mtn-head">
+    <div class="mtn-title"><span id="shield"></span><div><h2 id="mtn-name">Loading…</h2><p id="mtn-sub"></p></div></div>
+    <nav class="quick" id="quick" aria-label="Official links"></nav>
+  </div>
+
+  <section class="panel" aria-labelledby="lifts-h">
+    <div class="panel-head"><h3 id="lifts-h">Lifts and snow today</h3><span class="meta" id="mtn-updated">Loading…</span></div>
+    <div id="mtn-body"><div class="skel"></div></div>
   </section>
 
-  <!-- Go / Caution / No-Go verdict, computed from the live data below -->
-  <section class="verdict" id="verdict" aria-label="Go or no-go verdict" aria-live="polite">
-    <div class="verdict-head">
-      <span class="verdict-word" id="verdict-word">Checking…</span>
-      <span class="verdict-line" id="verdict-line">Reading pass restrictions, travel times, and lift status.</span>
-    </div>
-    <div class="verdict-reasons" id="verdict-reasons"></div>
-    <div class="verdict-meta" id="verdict-meta"></div>
-    <div class="verdict-meta"><a href="https://wsdot.com/travel/real-time/mountainpasses/snoqualmie" target="_blank" rel="noopener">Official WSDOT Snoqualmie Pass report ↗</a></div>
+  <section class="verdict" id="verdict" aria-label="Go or no-go" aria-live="polite">
+    <div class="verdict-word" id="verdict-word">Checking</div>
+    <div class="verdict-rest"><p id="verdict-line">Reading pass restrictions, lifts and avalanche danger.</p><ul id="verdict-reasons" class="reasons"></ul><p class="meta" id="verdict-meta"></p></div>
   </section>
 
-  <!-- Trip Form -->
-  <section class="trip-bar" aria-label="Plan your drive">
-    <div class="direction-toggle" role="group" aria-label="Trip direction">
-      <button type="button" class="direction-btn active" id="dir-up" aria-pressed="true">⬆️ Drive up to the Summit</button>
-      <button type="button" class="direction-btn" id="dir-home" aria-pressed="false">⬇️ Drive home</button>
+  <section class="panel trip" aria-labelledby="trip-h">
+    <div class="panel-head"><h3 id="trip-h">Your drive</h3>
+      <div class="seg" role="group" aria-label="Trip direction"><button type="button" id="dir-up" aria-pressed="true">Drive up</button><button type="button" id="dir-home" aria-pressed="false">Drive home</button></div>
     </div>
-    <p class="direction-note" id="direction-note">Drive up: from your starting address to Summit Central.</p>
     <form id="trip-form">
-      <input id="address" type="text" placeholder="Starting address, e.g. Maple Valley, WA 98042" autocomplete="street-address" required>
-      <select id="destination" aria-label="Destination">
-        <option value="central">Summit Central</option>
-        <option value="west">Summit West</option>
-        <option value="alpental">Alpental</option>
-        <option value="east">Summit East / Hyak</option>
-      </select>
-      <button id="go" type="submit">Show my trip</button>
-      <button id="refresh" type="button" class="secondary" hidden>Refresh cameras</button>
+      <label class="field grow"><span id="address-label">Starting address</span><input id="address" type="text" placeholder="Maple Valley, WA 98038" autocomplete="street-address" required></label>
+      <label class="field"><span id="dest-label">Going to</span><select id="destination"></select></label>
+      <button id="go" type="submit" class="primary">Show my trip</button>
     </form>
     <p id="status" role="status"></p>
   </section>
 
-
-  <!-- Leave-by planner -->
-  <!-- Leave-by planner: arrival target minus estimated drive (with live delay) minus gear-up buffer -->
-  <section class="leaveby" id="leaveby" aria-label="Leave-by planner" aria-live="polite">
-    <div class="leaveby-title">Leave-by planner · drive up to the Summit</div>
-    <div class="leaveby-head">
-      <span class="leaveby-word" id="leaveby-word">Leave by —</span>
-      <span class="leaveby-line" id="leaveby-line">Enter your starting address above and tap “Show my trip”. We’ll work backwards from your arrival time.</span>
-    </div>
-    <div class="leaveby-controls">
-      <label>Arrive by <input type="time" id="leaveby-arrive" value="09:00"></label>
-      <label>Gear-up / parking buffer
-        <select id="leaveby-buffer">
-          <option value="0">None</option>
-          <option value="10">10 min</option>
-          <option value="20" selected>20 min</option>
-          <option value="30">30 min</option>
-          <option value="45">45 min</option>
-        </select>
-      </label>
-    </div>
-    <div class="leaveby-actions" id="leaveby-actions" hidden></div>
-    <div class="leaveby-meta" id="leaveby-meta">Uses your route’s estimated drive time including the live WSDOT pass delay, at the cautious end of the range.</div>
-  </section>
-
-  <!-- Estimated Trip Time -->
-  <section id="trip-eta" class="panel eta-panel" hidden aria-label="Estimated trip time" aria-live="polite"></section>
-
-  <!-- Live Pass Restrictions + NOAA Summit Weather -->
-  <section class="status-strip" aria-label="Pass conditions and weather">
-    <div class="panel" id="pass-panel">
-      <div class="panel-head">
-        <h2 class="panel-title">Snoqualmie Pass (I-90) · Live Conditions</h2>
-        <span class="panel-meta" id="pass-updated">Loading…</span>
+  <div class="two" id="plan-row">
+    <section class="panel leaveby" aria-labelledby="leave-h" aria-live="polite">
+      <div class="panel-head"><h3 id="leave-h">Leave-by planner</h3></div>
+      <p class="big" id="leave-word">Leave by —</p>
+      <p id="leave-line"></p>
+      <div class="controls" id="leave-controls">
+        <label>Arrive by <input type="time" id="arrive"></label>
+        <label>Park and gear up <select id="buffer"><option value="0">None</option><option value="10">10 min</option><option value="20" selected>20 min</option><option value="30">30 min</option><option value="45">45 min</option></select></label>
       </div>
-      <div id="pass-body">Loading WSDOT pass restrictions and I-90 travel times…</div>
-    </div>
-
-    <div class="panel" id="weather-panel">
-      <div class="panel-head">
-        <h2 class="panel-title">NOAA Summit Forecast (3,022 ft)</h2>
-        <span class="panel-meta" id="weather-updated">Loading…</span>
-      </div>
-      <div id="weather-body">Loading NOAA weather forecast and active NWS alerts…</div>
-    </div>
-  </section>
-
-  <!-- Live Trip Checks Bar -->
-  <section id="trip-checks" class="checks-grid" hidden aria-label="Live trip checks"></section>
-
-  <!-- Interactive Trip & Snoqualmie Mountain Trail Map (always available!) -->
-  <section id="map-panel" class="map-panel" aria-label="Interactive trip and mountain trail map">
-    <div class="map-toolbar">
-      <h2 id="map-heading">Interactive Map · Route &amp; Snoqualmie Mountain Trails</h2>
-      <div class="map-mode-btns">
-        <button type="button" id="mode-route" class="map-mode-btn">Trip Route</button>
-        <button type="button" id="mode-mountain" class="map-mode-btn active">🏔️ Mountain Trail Map</button>
-      </div>
-    </div>
-    <div class="map-subbar">
-      <div class="map-toggles" id="route-toggles">
-        <label><input type="checkbox" id="toggle-cams" checked> Cameras</label>
-        <label><input type="checkbox" id="toggle-alerts" checked> Road Alerts</label>
-        <label><input type="checkbox" id="toggle-power" checked> Power Outages</label>
-        <label><input type="checkbox" id="toggle-chains" checked> Chain-Up</label>
-        <label><input type="checkbox" id="toggle-rentals"> Ski Rentals</label>
-        <label><input type="checkbox" id="toggle-fuel"> Gas &amp; EV</label>
-        <label><input type="checkbox" id="toggle-coffee"> Coffee &amp; Food</label>
-        <span id="poi-status"></span>
-      </div>
-      <div class="mtn-jumps" id="mtn-jumps">
-        <span>Jump:</span>
-        <button type="button" class="jump-btn" data-mtn="all">All Summit</button>
-        <button type="button" class="jump-btn" data-mtn="west">West</button>
-        <button type="button" class="jump-btn" data-mtn="central">Central</button>
-        <button type="button" class="jump-btn" data-mtn="silverfir">Silver Fir</button>
-        <button type="button" class="jump-btn" data-mtn="east">East / Hyak</button>
-        <button type="button" class="jump-btn" data-mtn="alpental">Alpental</button>
-        <a class="jump-btn" href="https://www.summitatsnoqualmie.com/trail-maps" target="_blank" rel="noopener">Official Maps ↗</a>
-      </div>
-    </div>
-    <div id="trip-map"></div>
-  </section>
-
-  <!-- Trip Alerts & Outages along route -->
-  <div id="alerts-section" hidden>
-    <div class="section-head">
-      <h2 id="alerts-heading">Live Alerts Along Your Trip</h2>
-      <span class="hint" id="alerts-hint"></span>
-    </div>
-    <div id="alerts-list" class="alerts-list"></div>
+      <div class="actions" id="leave-actions"></div>
+    </section>
+    <section class="panel" id="eta" aria-labelledby="eta-h" hidden>
+      <div class="panel-head"><h3 id="eta-h">Estimated drive time</h3><span class="meta" id="eta-miles"></span></div>
+      <p class="big" id="eta-time"></p><p id="eta-arrive"></p>
+      <ul class="notes" id="eta-notes"></ul>
+      <a class="btn" id="eta-maps" target="_blank" rel="noopener">Live directions in Google Maps</a>
+    </section>
   </div>
 
-  <!-- WSDOT Route Cameras -->
-  <div id="route-section" hidden>
-    <div class="section-head">
-      <h2 id="route-heading">Cameras On Your Drive</h2>
-      <span class="hint" id="route-hint"></span>
+  <div class="two">
+    <section class="panel" aria-labelledby="pass-h">
+      <div class="panel-head"><h3 id="pass-h">Road report</h3><span class="meta" id="pass-updated">Loading…</span></div>
+      <div id="pass-body"><div class="skel"></div></div>
+    </section>
+    <section class="panel" aria-labelledby="wx-h">
+      <div class="panel-head"><h3 id="wx-h">NOAA mountain forecast</h3><span class="meta" id="wx-updated">Loading…</span></div>
+      <div id="wx-body"><div class="skel"></div></div>
+    </section>
+  </div>
+
+  <section id="checks" class="checks" aria-label="Checks along your route" hidden></section>
+
+  <section id="map-panel" class="panel flush" aria-labelledby="map-h">
+    <div class="panel-head"><h3 id="map-h">Map</h3>
+      <div class="seg" role="group" aria-label="Map view"><button type="button" id="mode-route" aria-pressed="false">Trip route</button><button type="button" id="mode-mountain" aria-pressed="true">Ski trails</button></div>
     </div>
-    <div id="route-cams" class="cam-grid"></div>
-  </div>
-
-  <!-- Summit Webcams -->
-  <div class="section-head">
-    <h2>At The Summit · Live Webcams</h2>
-    <span class="hint">Tap any webcam to load the live stream</span>
-  </div>
-  <div id="summit-cams" class="cam-grid"></div>
-
-  <!-- Collapsible Rider Essentials (keeps 6 AM view uncluttered) -->
-  <section class="essentials" aria-label="Rider essentials">
-    <details class="ess-box">
-      <summary>⛓️ I-90 Chain-Up Zones &amp; WSDOT Traction Rules Cheat Sheet</summary>
-      <div class="ess-body">
-        <p style="margin-top:0">WSDOT designated chain-up / chain-off areas on I-90 around Snoqualmie Pass (MP 52): <strong>never chain up on the highway shoulder.</strong></p>
-        <div class="ess-grid">
-          <div class="ess-card">
-            <h4>Eastbound · MP 34 (Edgewick / North Bend)</h4>
-            <p>Early chain-up area east of North Bend when snow reaches lower elevations. Last full services (gas, EV fast chargers, coffee) are at Exit 31 / Exit 32 just before this.</p>
-            <button type="button" class="mini-btn" data-zoom-chain="eb34">Show on map</button>
-          </div>
-          <div class="ess-card">
-            <h4>Eastbound · MP 47 (Denny Creek / Tinkham)</h4>
-            <p>Primary eastbound chain-up area ~5 miles west of Snoqualmie Summit. Required stop for non-exempt vehicles when EB Chains Required is posted.</p>
-            <button type="button" class="mini-btn" data-zoom-chain="eb47">Show on map</button>
-          </div>
-          <div class="ess-card">
-            <h4>Westbound · MP 56 (Gold Creek / Hyak)</h4>
-            <p>Primary westbound chain-up area ~4 miles east of the summit (near Exit 54 Hyak / Gold Creek) for drivers returning west over the pass.</p>
-            <button type="button" class="mini-btn" data-zoom-chain="wb56">Show on map</button>
-          </div>
-        </div>
-        <table class="rules-table">
-          <thead>
-            <tr><th>WSDOT Restriction</th><th>2WD Vehicles</th><th>AWD / 4WD Vehicles</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>Traction Tires Advised</strong></td>
-              <td>Approved traction tires (M+S / 3PMSF, ≥1/8&quot; tread) recommended.</td>
-              <td>Recommended.</td>
-            </tr>
-            <tr>
-              <td><strong>Traction Tires Required</strong></td>
-              <td>Approved traction tires required (or install chains).</td>
-              <td>Exempt if all 4 wheels engaged &amp; traction tires; still carry chains.</td>
-            </tr>
-            <tr>
-              <td><strong>Chains Required (except AWD)</strong></td>
-              <td>Chains must be installed on drive tires at chain-up area.</td>
-              <td>Exempt with traction tires &amp; AWD engaged, <strong>but must carry chains in vehicle by WA law</strong>.</td>
-            </tr>
-            <tr>
-              <td><strong>Chains Required on ALL Vehicles</strong></td>
-              <td>Chains required.</td>
-              <td>Chains required even on AWD/4WD.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </details>
-
-    <details class="ess-box">
-      <summary>🎿 Ski &amp; Snowboard Rentals Along the Way (Bellevue → Summit)</summary>
-      <div class="ess-body">
-        <div class="ess-grid" id="rentals-list"></div>
-      </div>
-    </details>
-
-    <details class="ess-box">
-      <summary>🅿️ Summit Parking, NWAC Avalanche Danger &amp; WA Sno-Park Permits</summary>
-      <div class="ess-body">
-        <div class="ess-grid">
-          <div class="ess-card">
-            <h4>Summit at Snoqualmie Paid Parking</h4>
-            <p>Paid parking permits are required 6:00 AM – 9:00 PM on Fri–Sun (Nov 20 – Apr 30) plus holiday periods (Dec 18 – Jan 3, MLK Day, Presidents Day). Summit passholders register plates online; daily permits apply to non-passholders.</p>
-            <a class="mini-btn" href="https://www.summitatsnoqualmie.com/parking-guide" target="_blank" rel="noopener">Official Parking Guide ↗</a>
-          </div>
-          <div class="ess-card" id="nwac-card">
-            <h4>NWAC Avalanche Danger (Snoqualmie Pass)</h4>
-            <p id="nwac-card-body">Loading NWAC Snoqualmie Pass forecast…</p>
-            <a class="mini-btn" href="https://nwac.us/forecasts/avalanche/snoqualmie-pass" target="_blank" rel="noopener">Open NWAC Forecast ↗</a>
-          </div>
-          <div class="ess-card">
-            <h4>WA Sno-Park Permits (Hyak / Snowshoe / Nordic)</h4>
-            <p>Parking at Hyak Sno-Park (Exit 54), Gold Creek, or other WA State Parks Sno-Parks for tubing, snowshoeing, or Nordic skiing requires a WA Sno-Park permit (separate from Summit resort parking). Buy online before leaving cell service.</p>
-            <a class="mini-btn" href="https://parks.wa.gov/winter" target="_blank" rel="noopener">Buy WA Sno-Park Permit ↗</a>
-          </div>
-        </div>
-      </div>
-    </details>
+    <div class="map-bar">
+      <div class="toggles" id="toggles"></div>
+      <div class="jumps" id="jumps"></div>
+    </div>
+    <div id="map"></div>
+    <p class="meta map-status" id="poi-status" role="status"></p>
   </section>
-</div>
 
-<footer>
-  <div class="wrap">
-    <p><strong>Data sources:</strong> WSDOT traffic cameras &amp; road alerts (ArcGIS FeatureServer), WSDOT Snoqualmie Pass report &amp; travel times, Summit at Snoqualmie live lift/snow report, NWAC avalanche danger, and Puget Sound Energy (PSE) outages (auto-refreshed every 15 min via GitHub Actions); NOAA/NWS summit forecast; OpenStreetMap, OpenTopoMap &amp; OpenSnowMap piste tiles; Summit CamStreamer webcams.</p>
-    <p><strong>Police / speed-trap note:</strong> Live law-enforcement alerts here come from official WSDOT / WSP highway incident reports (collisions, closures, emergency activity). Crowdsourced police pins aren’t available via open API — use <a href="https://www.waze.com/live-map/directions?to=ll.47.4204%2C-121.4138" target="_blank" rel="noopener">Waze Live Map</a> for crowdsourced reports.</p>
-    <p><strong>Privacy:</strong> Your address is sent only to OpenStreetMap Nominatim (geocoding) and OSRM (routing) to build your route, and saved locally in your browser. Unofficial utility — always verify official <a href="https://wsdot.com/travel/real-time/mountainpasses/snoqualmie" target="_blank" rel="noopener">WSDOT Pass Conditions</a> before driving.</p>
-  </div>
-</footer>
+  <section id="alerts" hidden aria-labelledby="alerts-h">
+    <div class="section-head"><h3 id="alerts-h">Alerts on your drive</h3><span class="meta" id="alerts-hint"></span></div>
+    <div id="alerts-list" class="grid"></div>
+  </section>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="app.js"></script>
+  <section id="route" hidden aria-labelledby="route-h">
+    <div class="section-head"><h3 id="route-h">Cameras on your drive</h3><button type="button" class="btn small" id="refresh">Refresh images</button></div>
+    <div class="ride panel flush" id="ride">
+      <div class="ride-view"><img id="ride-img" alt=""><div class="ride-cap"><span class="mile" id="ride-mile"></span><span id="ride-title"></span></div></div>
+      <div class="ride-bar">
+        <div class="ride-ctl"><button type="button" id="ride-prev" aria-label="Previous camera">‹</button><button type="button" id="ride-play" class="primary">Ride along</button><button type="button" id="ride-next" aria-label="Next camera">›</button><span class="meta" id="ride-count"></span></div>
+        <div class="ribbon" id="ribbon"></div>
+        <p class="meta" id="gap"></p>
+      </div>
+    </div>
+    <div id="route-cams" class="grid cams"></div>
+  </section>
+
+  <section aria-labelledby="cams-h">
+    <div class="section-head"><h3 id="cams-h">On the mountain</h3><span class="meta" id="cams-hint"></span></div>
+    <div id="resort-cams" class="grid cams"></div>
+  </section>
+
+  <section class="essentials" aria-label="Before you go">
+    <details><summary>Chain-up areas and traction rules</summary><div class="ess">
+      <p id="chain-summary"></p><div class="grid" id="chain-zones"></div>
+      <div class="scroll"><table><thead><tr><th>WSDOT sign</th><th>2WD</th><th>AWD or 4WD</th></tr></thead><tbody>
+        <tr><th>Traction tires advised</th><td>Approved traction tires recommended (M+S or mountain-snowflake, 1/8" tread or more).</td><td>Recommended.</td></tr>
+        <tr><th>Traction tires required</th><td>Approved traction tires required, or install chains.</td><td>Traction tires required. Carry chains.</td></tr>
+        <tr><th>Chains required, AWD exempt</th><td>Chains on the drive tires.</td><td>Exempt with traction tires and all wheels engaged, but you must carry chains.</td></tr>
+        <tr><th>Chains required on all vehicles</th><td>Chains required.</td><td>Chains required.</td></tr>
+      </tbody></table></div></div></details>
+    <details><summary id="rent-sum">Ski and board rentals on the way</summary><div class="ess"><div class="grid" id="rentals"></div></div></details>
+    <details><summary>Parking, avalanche danger and permits</summary><div class="ess"><div class="grid" id="info-cards"></div></div></details>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <p><strong>Where this comes from.</strong> WSDOT cameras, alerts, pass reports and travel times; each resort’s own public report; NWAC avalanche danger; Puget Sound Energy outages; NOAA forecasts; DriveBC, Avalanche Canada, Environment Canada and Open-Meteo for British Columbia; OpenStreetMap, OpenTopoMap and OpenSnowMap. Saved data refreshes about every 15 minutes, sometimes slower, and every panel shows its time.</p>
+  <p><strong>Your address</strong> goes only to OpenStreetMap (to find it) and OSRM (to plan the route). It’s saved in this browser and nowhere else.</p>
+  <p><strong>Unofficial.</strong> Not affiliated with WSDOT or any resort. Always check the <a href="https://wsdot.com/travel/real-time/mountainpasses" target="_blank" rel="noopener">official WSDOT report</a> before you drive. <a id="repo" target="_blank" rel="noopener">Source code</a></p>
+</div></footer>
+<script src="assets/leaflet/leaflet.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>

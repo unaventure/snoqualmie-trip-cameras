@@ -1,0 +1,254 @@
+{
+  "id": "mountwashington",
+  "name": "Mt. Washington",
+  "resort": "Mount Washington Alpine Resort",
+  "short": "Mt. Washington",
+  "accent": "#f5b8d5",
+  "road": {
+    "type": "bc",
+    "num": "19",
+    "label": "Highway 19 and Strathcona Parkway"
+  },
+  "ridge": [
+    33,
+    48,
+    46,
+    57,
+    68,
+    63,
+    71,
+    82,
+    69,
+    72,
+    73,
+    90,
+    68,
+    80,
+    73,
+    72,
+    59,
+    57,
+    48,
+    40
+  ],
+  "pass": {
+    "provider": "drivebc",
+    "road": "Mount Washington Rd",
+    "name": "Road to Mount Washington",
+    "winterRule": "Winter tires required. Carry chains and use them when the chain-up light is on"
+  },
+  "center": [
+    49.741,
+    -125.3037
+  ],
+  "zoom": 14,
+  "defaultDest": "base",
+  "destinations": [
+    {
+      "id": "base",
+      "name": "Alpine Lodge",
+      "lat": 49.741,
+      "lon": -125.3037,
+      "zoom": 15
+    }
+  ],
+  "jumps": [
+    {
+      "name": "Base area",
+      "dest": "base"
+    }
+  ],
+  "nwac": {
+    "provider": "avcan",
+    "zone": "Vancouver Island",
+    "point": [
+      49.741,
+      -125.3037
+    ],
+    "url": "https://avalanche.ca/map",
+    "link": "Avalanche Canada forecast"
+  },
+  "report": {
+    "adapter": "page-text",
+    "name": "Mt. Washington",
+    "unit": "cm",
+    "pages": {
+      "main": "https://www.mountwashington.ca/the-mountain/snow-report/"
+    },
+    "values": {
+      "h24": [
+        "main",
+        "([\\d.]+) \\| 24 Hours \\(cm\\)"
+      ],
+      "h48": [
+        "main",
+        "([\\d.]+) \\| 48 Hours \\(cm\\)"
+      ],
+      "base": [
+        "main",
+        "([\\d.]+) \\| Base Depth \\(cm\\)"
+      ],
+      "trailsOpen": [
+        "main",
+        "(\\d+) / \\d+ \\| runs open"
+      ],
+      "trailsTotal": [
+        "main",
+        "\\d+ / (\\d+) \\| runs open"
+      ],
+      "asOf": [
+        "main",
+        "runs open \\| Updated ([^|]+)"
+      ]
+    },
+    "lifts": {
+      "page": "main",
+      "after": "Trails Status \\| Lifts \\|",
+      "before": "\\| Trails \\|",
+      "row": "([^|]+?) \\| (Open|Closed|On Hold|Hold|Standby|Delayed)(?= \\||$)"
+    },
+    "note": {
+      "page": "main",
+      "after": "10-20 minutes\\. \\| Daily Dispatch \\|",
+      "before": "\\d+ cm \\| base depth"
+    }
+  },
+  "links": {
+    "report": "https://www.mountwashington.ca/the-mountain/snow-report/",
+    "maps": "https://www.mountwashington.ca/the-mountain/maps-guides/",
+    "parking": "https://www.mountwashington.ca/the-mountain/getting-here/",
+    "webcams": "https://www.mountwashington.ca/webcams/"
+  },
+  "corridor": null,
+  "utilities": [
+    {
+      "id": "bc-hydro",
+      "name": "BC Hydro",
+      "short": "BC Hydro",
+      "url": "https://www.bchydro.com/power-outages/app/outage-map.html",
+      "live": false
+    }
+  ],
+  "webcams": {
+    "credit": "Mount Washington Alpine Resort",
+    "cams": [
+      {
+        "id": "alpine-lodge-and-eagle-chair",
+        "name": "Alpine Lodge and Eagle Chair",
+        "tag": "live stream",
+        "kind": "iframe",
+        "embed": "https://relay.ozolio.com/pub.api?cmd=embed&oid=EMB_SKAO00000241"
+      },
+      {
+        "id": "marmot-metre-24-hour-snow-stake",
+        "name": "Marmot Metre, 24-hour snow stake",
+        "tag": "live stream",
+        "kind": "iframe",
+        "embed": "https://relay.ozolio.com/pub.api?cmd=embed&oid=EMB_XSQP00000CAF"
+      },
+      {
+        "id": "nordic-lodge",
+        "name": "Nordic Lodge",
+        "tag": "live stream",
+        "kind": "iframe",
+        "embed": "https://relay.ozolio.com/pub.api?cmd=embed&oid=EMB_ONTI0000039F"
+      }
+    ]
+  },
+  "chains": {
+    "summary": "B.C. requires good winter tires on the Strathcona Parkway, and you must carry chains and use them when the chain-up light is on.",
+    "zones": [],
+    "map": "https://www2.gov.bc.ca/gov/content/transportation/driving-and-cycling/traveller-information/seasonal/winter-driving/winter-tire-and-chain-up-routes",
+    "mapName": "B.C. winter tire routes"
+  },
+  "rentals": {
+    "span": "at the mountain",
+    "shops": [
+      {
+        "id": "rossignol-experience-centre",
+        "lat": 49.741,
+        "lon": -125.3037,
+        "name": "Rossignol Experience Centre",
+        "address": "1 Strathcona Parkway, Mount Washington, BC",
+        "note": "Skis, snowboards, boots and poles. Reserve online.",
+        "url": "https://www.mountwashington.ca/purchase/alpine-equipment-rentals/"
+      }
+    ]
+  },
+  "parking": {
+    "title": "Mt. Washington parking",
+    "pill": "",
+    "body": [
+      "The resort posts full lots in its daily note above. It asks people to carpool on busy days.",
+      "A daily shuttle runs from the Comox Valley, December through April. It’s $20 (Canadian) round trip, with no reservation."
+    ],
+    "link": "Parking details"
+  },
+  "extras": [
+    {
+      "title": "Ferry",
+      "body": "From the mainland you need a ferry to Nanaimo: Tsawwassen to Duke Point, or Horseshoe Bay to Departure Bay. With a reservation, BC Ferries asks you to arrive 30 to 60 minutes before you sail.",
+      "url": "https://www.bcferries.com/current-conditions",
+      "link": "Sailings and space"
+    },
+    {
+      "title": "Crossing the border",
+      "body": "U.S. adults driving back need a passport, passport card, enhanced driver’s license or trusted traveler card such as NEXUS. A regular license isn’t enough.",
+      "url": "https://www.cbp.gov/travel/us-citizens/western-hemisphere-travel-initiative/faqs",
+      "link": "U.S. Customs rules"
+    }
+  ],
+  "gasNote": "Courtenay and Cumberland",
+  "country": "ca",
+  "island": true,
+  "roads": {
+    "provider": "drivebc",
+    "name": "DriveBC",
+    "url": "https://www.drivebc.ca/",
+    "bbox": [
+      -125.8,
+      48.3,
+      -122.2,
+      50.2
+    ]
+  },
+  "wx": {
+    "provider": "open-meteo",
+    "elevationM": 1100,
+    "url": "https://weather.gc.ca/"
+  },
+  "ferry": {
+    "checkIn": 45,
+    "wait": 150,
+    "crossings": [
+      {
+        "name": "Tsawwassen to Duke Point",
+        "minutes": 120,
+        "mainland": {
+          "lat": 49.0085,
+          "lon": -123.129
+        },
+        "island": {
+          "lat": 49.1622,
+          "lon": -123.8925
+        }
+      },
+      {
+        "name": "Horseshoe Bay to Departure Bay",
+        "minutes": 100,
+        "mainland": {
+          "lat": 49.3757,
+          "lon": -123.2745
+        },
+        "island": {
+          "lat": 49.1935,
+          "lon": -123.9508
+        }
+      }
+    ]
+  },
+  "clock": {
+    "utcOffset": -7,
+    "note": "B.C. is an hour ahead of Washington from November to March. Times you enter and see here are Washington time."
+  }
+}

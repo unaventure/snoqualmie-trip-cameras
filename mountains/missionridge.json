@@ -1,0 +1,212 @@
+{
+  "id": "missionridge",
+  "name": "Mission Ridge",
+  "resort": "Mission Ridge Ski & Board Resort",
+  "short": "Mission Ridge",
+  "accent": "#ff9f6e",
+  "road": {
+    "type": "us",
+    "num": "97",
+    "label": "US 97 over Blewett Pass"
+  },
+  "ridge": [
+    38,
+    43,
+    55,
+    58,
+    55,
+    65,
+    70,
+    67,
+    83,
+    77,
+    79,
+    81,
+    87,
+    67,
+    60,
+    69,
+    66,
+    54,
+    40,
+    33
+  ],
+  "pass": {
+    "id": 1,
+    "name": "Blewett Pass (US 97)",
+    "slug": "blewett",
+    "elevationFt": 4102
+  },
+  "center": [
+    47.2924,
+    -120.3998
+  ],
+  "zoom": 14,
+  "defaultDest": "base",
+  "destinations": [
+    {
+      "id": "base",
+      "name": "Mission Ridge base area",
+      "lat": 47.2924,
+      "lon": -120.3998,
+      "zoom": 15
+    }
+  ],
+  "jumps": [
+    {
+      "name": "Base area",
+      "dest": "base"
+    }
+  ],
+  "nws": {
+    "grid": "OTX/43,89"
+  },
+  "nwac": {
+    "zone": "East Slopes Central",
+    "slug": "east-slopes-central"
+  },
+  "report": {
+    "adapter": "page-text",
+    "name": "Mission Ridge",
+    "pages": {
+      "main": "https://www.missionridge.com/mountain-report/"
+    },
+    "values": {
+      "h24": [
+        "main",
+        "24 hr snow \\| ([\\d.]+)"
+      ],
+      "h48": [
+        "main",
+        "48 hr snow \\| ([\\d.]+)"
+      ],
+      "base": [
+        "main",
+        "Base Depth \\| [\\d.]+\" \\| [\\d.]+\" \\| ([\\d.]+)"
+      ],
+      "summit": [
+        "main",
+        "Base Depth \\| ([\\d.]+)"
+      ],
+      "trailsOpen": [
+        "main",
+        "Trails open \\| (\\d+)"
+      ],
+      "trailsTotal": [
+        "main",
+        "Trails open \\| \\d+ \\| /(\\d+)"
+      ],
+      "asOf": [
+        "main",
+        "Trail Status \\| Last updated: ([^|]+)"
+      ]
+    },
+    "lifts": {
+      "page": "main",
+      "after": "Lift \\| Status \\|",
+      "before": "O \\| = Open",
+      "row": "([^|]+?) \\| (Open|Closed|On hold|Hold|Delayed|Scheduled)(?= \\|)"
+    }
+  },
+  "links": {
+    "report": "https://www.missionridge.com/mountain-report/",
+    "maps": "https://www.missionridge.com/maps/",
+    "parking": "https://www.missionridge.com/mountain-policies/",
+    "webcams": "https://www.missionridge.com/mountain-report/"
+  },
+  "corridor": null,
+  "utilities": [
+    {
+      "id": "pse",
+      "name": "Puget Sound Energy",
+      "short": "PSE",
+      "url": "https://www.pse.com/outage/outage-map",
+      "live": true
+    },
+    {
+      "id": "chelan-pud",
+      "live": false,
+      "short": "Chelan PUD",
+      "name": "Chelan PUD",
+      "url": "https://outages.chelanpud.org"
+    }
+  ],
+  "webcams": {
+    "credit": "Mission Ridge Ski & Board Resort",
+    "youtubePage": "https://www.missionridge.com/mountain-report/",
+    "cams": [
+      {
+        "id": "sunspot",
+        "name": "Sunspot",
+        "tag": "live stream",
+        "kind": "youtube",
+        "youtube_id": "28Vhz4mcM64"
+      },
+      {
+        "id": "midway",
+        "name": "Midway",
+        "tag": "live stream",
+        "kind": "youtube",
+        "youtube_id": "AlJPPPl1yIw"
+      },
+      {
+        "id": "mimi",
+        "name": "Mimi",
+        "tag": "live stream",
+        "kind": "youtube",
+        "youtube_id": "TERghSgEi_o"
+      }
+    ]
+  },
+  "chains": {
+    "summary": "Chain controls on US 97 run from MP 145 to MP 185, over Blewett Pass. Use a signed chain-up area or a spot well off the road, never the shoulder.",
+    "zones": []
+  },
+  "rentals": {
+    "span": "Wenatchee to the mountain",
+    "shops": [
+      {
+        "id": "arlberg-sports-wenatchee",
+        "lat": 47.4258,
+        "lon": -120.31191,
+        "name": "Arlberg Sports, Wenatchee",
+        "address": "25 N Wenatchee Ave, Wenatchee, WA 98801",
+        "note": "Ski, snowboard and snowshoe rentals downtown.",
+        "url": "https://arlbergsports.com/"
+      },
+      {
+        "id": "mission-ridge-rental-shop",
+        "lat": 47.2924,
+        "lon": -120.3998,
+        "name": "Mission Ridge Rental Shop",
+        "address": "7500 Mission Ridge Rd, Wenatchee, WA 98801",
+        "note": "In the base area. Get there early on weekends and holidays.",
+        "url": "https://www.missionridge.com/rental/"
+      }
+    ]
+  },
+  "parking": {
+    "title": "Mission Ridge parking",
+    "pill": "",
+    "body": [
+      "No permit is needed for day parking. On select weekends in January and February you can park 4 miles down the road at the Scout-A-Vista camp and ride a shuttle.",
+      "Overnight and RV spots need an online reservation at least 24 hours ahead."
+    ],
+    "link": "Parking details"
+  },
+  "extras": [
+    {
+      "title": "SkiLink bus",
+      "body": "Link Transit’s free SkiLink bus runs on weekends and holidays all season. You don’t need a season pass.",
+      "url": "https://www.missionridge.com/?p=29",
+      "link": "Getting here"
+    },
+    {
+      "title": "WA Sno-Park permits",
+      "body": "State Sno-Parks for tubing, snowshoeing and Nordic skiing need a Sno-Park permit, separate from resort parking. Buy it online before you lose cell service.",
+      "url": "https://parks.wa.gov/winter",
+      "link": "Buy a Sno-Park permit"
+    }
+  ],
+  "gasNote": "Wenatchee"
+}

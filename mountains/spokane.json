@@ -1,0 +1,224 @@
+{
+  "id": "spokane",
+  "name": "Mt. Spokane",
+  "resort": "Mt. Spokane Ski & Snowboard Park",
+  "short": "Mt. Spokane",
+  "accent": "#7fd1ff",
+  "road": {
+    "type": "state",
+    "num": "206",
+    "label": "SR 206"
+  },
+  "ridge": [
+    42,
+    44,
+    53,
+    58,
+    72,
+    69,
+    64,
+    71,
+    72,
+    92,
+    73,
+    81,
+    82,
+    61,
+    65,
+    64,
+    53,
+    53,
+    43,
+    41
+  ],
+  "pass": null,
+  "center": [
+    47.9217,
+    -117.0958
+  ],
+  "zoom": 14,
+  "defaultDest": "base",
+  "destinations": [
+    {
+      "id": "base",
+      "name": "Mt. Spokane base area",
+      "lat": 47.9217,
+      "lon": -117.0958,
+      "zoom": 15
+    }
+  ],
+  "jumps": [
+    {
+      "name": "Base area",
+      "dest": "base"
+    }
+  ],
+  "nws": {
+    "grid": "OTX/153,101"
+  },
+  "nwac": null,
+  "report": {
+    "adapter": "page-text",
+    "name": "Mt. Spokane",
+    "pages": {
+      "main": "https://www.mtspokane.com/conditions"
+    },
+    "values": {
+      "h24": [
+        "main",
+        "New Snow in Last 24 Hours \\| ([\\d.]+)"
+      ],
+      "h48": [
+        "main",
+        "New Snow in Last 48 Hours \\| ([\\d.]+)"
+      ],
+      "base": [
+        "main",
+        "Base Depth \\| ([\\d.]+)"
+      ],
+      "summit": [
+        "main",
+        "Summit Depth \\| ([\\d.]+)"
+      ],
+      "trailsOpen": [
+        "main",
+        "Number of Trails Open \\| (\\d+)"
+      ],
+      "conditions": [
+        "main",
+        "\\| Surface Conditions \\| ([^|]+)"
+      ],
+      "asOf": [
+        "main",
+        "((?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day, [A-Z][a-z]+ \\d{1,2}, \\d{4}[^|]*)"
+      ]
+    },
+    "note": {
+      "page": "main",
+      "after": "(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day, [A-Z][a-z]+ \\d{1,2}, \\d{4}[^|]*\\|",
+      "before": "TODAY.S DETAILS"
+    }
+  },
+  "reportNote": "Mt. Spokane names its running chairs in the written report above, not in a list.",
+  "links": {
+    "report": "https://www.mtspokane.com/conditions",
+    "maps": "https://www.mtspokane.com/trail-maps",
+    "parking": "https://www.mountspokane.org/parking",
+    "webcams": "https://www.mtspokane.com/webcams"
+  },
+  "corridor": null,
+  "utilities": [
+    {
+      "id": "pse",
+      "name": "Puget Sound Energy",
+      "short": "PSE",
+      "url": "https://www.pse.com/outage/outage-map",
+      "live": true
+    },
+    {
+      "id": "avista",
+      "live": false,
+      "short": "Avista",
+      "name": "Avista",
+      "url": "https://myavista.com/outage"
+    }
+  ],
+  "webcams": {
+    "credit": "Mt. Spokane Ski & Snowboard Park",
+    "youtubePage": "https://www.mtspokane.com/webcams",
+    "cams": [
+      {
+        "id": "snow-stake-lodge-2",
+        "name": "Snow Stake, Lodge 2",
+        "tag": "live stream",
+        "kind": "youtube",
+        "youtube_id": "lBgqL-YwCcE"
+      },
+      {
+        "id": "half-hitch-terrain-park",
+        "name": "Half Hitch Terrain Park",
+        "tag": "live stream",
+        "kind": "youtube",
+        "youtube_id": "itPwz9u27K4"
+      },
+      {
+        "id": "lodge-2",
+        "name": "Lodge 2",
+        "tag": "live stream",
+        "kind": "youtube",
+        "youtube_id": "0i8hMjxhnho"
+      },
+      {
+        "id": "top-of-vista-cruiser-chair-1",
+        "name": "Top of Vista Cruiser, Chair 1",
+        "tag": "live stream",
+        "kind": "youtube",
+        "youtube_id": "r1N4CmHq0RA"
+      },
+      {
+        "id": "top-of-northwood-chair-6",
+        "name": "Top of Northwood, Chair 6",
+        "tag": "live stream",
+        "kind": "youtube",
+        "youtube_id": "m1kzBdiTyFU"
+      },
+      {
+        "id": "top-of-parkway-express-chair-3",
+        "name": "Top of Parkway Express, Chair 3",
+        "tag": "live stream",
+        "kind": "youtube",
+        "youtube_id": "KSIuO1ITLlU"
+      },
+      {
+        "id": "top-of-hidden-treasure-chair-4",
+        "name": "Top of Hidden Treasure, Chair 4",
+        "tag": "live stream",
+        "kind": "youtube",
+        "youtube_id": "rQnOjOnHrpw"
+      },
+      {
+        "id": "hourglass-chair-1",
+        "name": "Hourglass, Chair 1",
+        "tag": "live stream",
+        "kind": "youtube",
+        "youtube_id": "rvY2pHYzMlE"
+      }
+    ]
+  },
+  "chains": {
+    "summary": "SR 206 climbs to the park gate, and a steep park road finishes the drive. WSDOT posts no chain controls or pass report for it, so carry chains.",
+    "zones": []
+  },
+  "rentals": {
+    "span": "at the mountain",
+    "shops": [
+      {
+        "id": "mt-spokane-rentals",
+        "lat": 47.9217,
+        "lon": -117.0958,
+        "name": "Mt. Spokane rentals",
+        "address": "Mt. Spokane Ski & Snowboard Park, Mead, WA 99021",
+        "note": "On-mountain rentals.",
+        "url": "https://www.mtspokane.com/rentals"
+      }
+    ]
+  },
+  "parking": {
+    "title": "Mt. Spokane parking",
+    "pill": "",
+    "body": [
+      "Free in the ski area lots with a lift ticket, tubing ticket or season pass.",
+      "Any other parking in the state park needs a Sno-Park permit from Dec 1 to Mar 31."
+    ],
+    "link": "Parking details"
+  },
+  "extras": [
+    {
+      "title": "WA Sno-Park permits",
+      "body": "State Sno-Parks for tubing, snowshoeing and Nordic skiing need a Sno-Park permit, separate from resort parking. Buy it online before you lose cell service.",
+      "url": "https://parks.wa.gov/winter",
+      "link": "Buy a Sno-Park permit"
+    }
+  ],
+  "gasNote": "Spokane"
+}

@@ -1,0 +1,206 @@
+{
+  "id": "stevens",
+  "name": "Stevens Pass",
+  "resort": "Stevens Pass",
+  "short": "Stevens Pass",
+  "accent": "#43d3b4",
+  "road": {
+    "type": "us",
+    "num": "2",
+    "label": "US 2"
+  },
+  "ridge": [
+    30,
+    44,
+    56,
+    50,
+    68,
+    82,
+    70,
+    60,
+    74,
+    64,
+    52,
+    66,
+    80,
+    72,
+    58,
+    64,
+    48,
+    56,
+    40,
+    34
+  ],
+  "pass": {
+    "id": 10,
+    "name": "Stevens Pass (US 2)",
+    "slug": "stevens",
+    "elevationFt": 4061
+  },
+  "center": [
+    47.744,
+    -121.089
+  ],
+  "zoom": 14,
+  "defaultDest": "base",
+  "destinations": [
+    {
+      "id": "base",
+      "name": "Stevens Pass base area",
+      "lat": 47.7452,
+      "lon": -121.0893,
+      "zoom": 15
+    },
+    {
+      "id": "nordic",
+      "name": "Stevens Pass Nordic Center",
+      "lat": 47.77198,
+      "lon": -121.01436,
+      "zoom": 14
+    }
+  ],
+  "jumps": [
+    {
+      "name": "Base area",
+      "dest": "base"
+    },
+    {
+      "name": "Nordic Center",
+      "dest": "nordic"
+    }
+  ],
+  "nws": {
+    "grid": "SEW/165,67"
+  },
+  "nwac": {
+    "zone": "Stevens Pass",
+    "slug": "stevens-pass"
+  },
+  "report": {
+    "adapter": "vail",
+    "terrainUrl": "https://www.stevenspass.com/the-mountain/mountain-conditions/lift-and-terrain-status.aspx",
+    "snowUrl": "https://www.stevenspass.com/the-mountain/mountain-conditions/weather-report.aspx",
+    "snowName": "Stevens Pass"
+  },
+  "links": {
+    "report": "https://www.stevenspass.com/the-mountain/mountain-conditions/lift-and-terrain-status.aspx",
+    "maps": "https://www.stevenspass.com/the-mountain/about-the-mountain/trail-maps.aspx",
+    "parking": "https://www.stevenspass.com/explore-the-resort/about-the-resort/getting-here-and-parking.aspx",
+    "webcams": "https://www.stevenspass.com/the-mountain/mountain-conditions/mountain-cams.aspx"
+  },
+  "corridor": null,
+  "utilities": [
+    {
+      "id": "pse",
+      "name": "Puget Sound Energy",
+      "short": "PSE",
+      "url": "https://www.pse.com/outage/outage-map",
+      "live": true
+    },
+    {
+      "id": "snopud",
+      "name": "Snohomish County PUD",
+      "short": "SnoPUD",
+      "url": "https://outagemap.snopud.com",
+      "live": false
+    },
+    {
+      "id": "chelan",
+      "name": "Chelan PUD",
+      "short": "Chelan PUD",
+      "url": "https://outages.chelanpud.org",
+      "live": false
+    }
+  ],
+  "utilityNote": "PSE outages are live. SnoPUD (Monroe to Index) and Chelan PUD (east side) only publish theirs on their own maps.",
+  "webcams": {
+    "credit": "Stevens Pass",
+    "cams": [
+      {
+        "id": "snowstake",
+        "name": "Snow Stake",
+        "tag": "recent still",
+        "kind": "link",
+        "snapshot": "https://player.brownrice.com/snapshot/stevenspasssnowstake",
+        "link": "https://www.stevenspass.com/the-mountain/mountain-conditions/mountain-cams.aspx"
+      },
+      {
+        "id": "courtyard",
+        "name": "Courtyard",
+        "tag": "recent still",
+        "kind": "link",
+        "snapshot": "https://player.brownrice.com/snapshot/stevenspasscourtyard",
+        "link": "https://www.stevenspass.com/the-mountain/mountain-conditions/mountain-cams.aspx"
+      },
+      {
+        "id": "school",
+        "name": "Ski and Snowboard School",
+        "tag": "recent still",
+        "kind": "link",
+        "snapshot": "https://player.brownrice.com/snapshot/stevenspassschool",
+        "link": "https://www.stevenspass.com/the-mountain/mountain-conditions/mountain-cams.aspx"
+      },
+      {
+        "id": "jupiter",
+        "name": "Jupiter",
+        "tag": "recent still",
+        "kind": "link",
+        "snapshot": "https://player.brownrice.com/snapshot/stevenspassjupiter",
+        "link": "https://www.stevenspass.com/the-mountain/mountain-conditions/mountain-cams.aspx"
+      },
+      {
+        "id": "skyline",
+        "name": "Skyline",
+        "tag": "recent still",
+        "kind": "link",
+        "snapshot": "https://player.brownrice.com/snapshot/stevenspassskyline",
+        "link": "https://www.stevenspass.com/the-mountain/mountain-conditions/mountain-cams.aspx"
+      }
+    ]
+  },
+  "chains": {
+    "summary": "Chain controls on US 2 cover the stretch from Index (MP 36) to Dryden (MP 108), with the summit at MP 64. Use a signed chain-up area or a spot well off the highway, never the shoulder.",
+    "zones": []
+  },
+  "rentals": {
+    "span": "Gold Bar to the pass",
+    "shops": [
+      {
+        "id": "spss",
+        "name": "Stevens Pass Snowboard Shop, Gold Bar",
+        "address": "617 Croft Ave, Gold Bar, WA 98251",
+        "lat": 47.85441,
+        "lon": -121.6961,
+        "note": "Independent shop right on US 2 with ski, snowboard, snowshoe and clothing rentals.",
+        "url": "https://www.stevenspasssnowboardshop.com/rentals"
+      },
+      {
+        "id": "stevens-rentals",
+        "name": "Stevens Pass Rental Center",
+        "address": "93001 US Highway 2, Skykomish, WA 98288",
+        "lat": 47.7452,
+        "lon": -121.0893,
+        "note": "Slopeside at the base. Book online ahead for the best price.",
+        "url": "https://stevenspass.com/Plan-Your-Trip/Rentals/Winter%20Equipment"
+      }
+    ]
+  },
+  "parking": {
+    "title": "Stevens Pass parking",
+    "pill": "Reserve peak days before 10 AM",
+    "body": [
+      "Reservations are required before 10:00 AM on most weekends and holidays. Peak dates include Dec 26 to Jan 3 and most weekends through Mar 21.",
+      "Carpools of four or more reserve free. Other vehicles pay $20 plus fees, and some free spots are released each Tuesday at noon and 7:00 PM."
+    ],
+    "link": "Parking dates and reservations"
+  },
+  "extras": [
+    {
+      "title": "WA Sno-Park permits",
+      "body": "State Sno-Parks for tubing, snowshoeing and Nordic skiing need a Sno-Park permit, separate from resort parking. Buy it online before you lose cell service.",
+      "url": "https://parks.wa.gov/winter",
+      "link": "Buy a Sno-Park permit"
+    }
+  ],
+  "gasNote": "Monroe, Sultan and Gold Bar"
+}

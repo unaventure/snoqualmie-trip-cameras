@@ -1,40 +1,35 @@
-name: Update Live Pass & Outage Data
+name: Update live mountain data
 
 on:
   schedule:
     - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
+  push:
+    paths: ["mountains/**", "scripts/**"]
 
 permissions:
   contents: write
 
 concurrency:
   group: update-live-data
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: "22"
-
-      - name: Fetch live WSDOT & PSE data
-        run: node scripts/fetch-live-data.mjs
-
-      - name: Commit updated data/live.json if changed
+      - run: node --test
+      - run: node scripts/fetch-live-data.mjs
+      - name: Commit refreshed data
         run: |
-          if git diff --quiet data/live.json; then
-            echo "No changes to data/live.json"
-            exit 0
-          fi
+          git add data
+          git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/live.json
-          git commit -m "Update live pass, alert, and outage data"
-          git push
+          git commit -m "Update live mountain data"
+          git pull --rebase && git push

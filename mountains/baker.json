@@ -1,0 +1,158 @@
+{
+  "id": "baker",
+  "name": "Mt. Baker",
+  "resort": "Mt. Baker Ski Area",
+  "short": "Mt. Baker",
+  "accent": "#ff9fc0",
+  "road": {
+    "type": "state",
+    "num": "542",
+    "label": "SR 542"
+  },
+  "ridge": [
+    22,
+    30,
+    42,
+    36,
+    54,
+    66,
+    60,
+    78,
+    100,
+    86,
+    68,
+    56,
+    72,
+    64,
+    82,
+    62,
+    50,
+    58,
+    40,
+    28
+  ],
+  "pass": {
+    "id": 6,
+    "name": "Mt. Baker Highway (SR 542)",
+    "slug": "mt.-baker",
+    "elevationFt": 4250
+  },
+  "center": [
+    48.857,
+    -121.668
+  ],
+  "zoom": 14,
+  "defaultDest": "whitesalmon",
+  "destinations": [
+    {
+      "id": "whitesalmon",
+      "name": "White Salmon base (MP 52)",
+      "lat": 48.861944,
+      "lon": -121.653889,
+      "zoom": 15
+    },
+    {
+      "id": "heather",
+      "name": "Heather Meadows base (MP 54)",
+      "lat": 48.861667,
+      "lon": -121.678889,
+      "zoom": 15
+    }
+  ],
+  "jumps": [
+    {
+      "name": "White Salmon",
+      "dest": "whitesalmon"
+    },
+    {
+      "name": "Heather Meadows",
+      "dest": "heather"
+    }
+  ],
+  "nws": {
+    "grid": "SEW/157,123"
+  },
+  "nwac": {
+    "zone": "West Slopes North",
+    "slug": "west-slopes-north"
+  },
+  "report": {
+    "adapter": "mtbaker",
+    "url": "https://www.mtbaker.us/snow-report/"
+  },
+  "reportNote": "Mt. Baker posts each day’s lift plan in the morning, so lifts show as scheduled hours, not live status.",
+  "links": {
+    "report": "https://www.mtbaker.us/snow-report/",
+    "maps": "https://www.mtbaker.us/the-mountain/",
+    "parking": "https://www.mtbaker.us/getting-here/parking-travel-tips/",
+    "webcams": null
+  },
+  "corridor": null,
+  "utilities": [
+    {
+      "id": "pse",
+      "name": "Puget Sound Energy",
+      "short": "PSE",
+      "url": "https://www.pse.com/outage/outage-map",
+      "live": true
+    }
+  ],
+  "webcams": {
+    "credit": "Mt. Baker Ski Area",
+    "cams": [],
+    "none": "Mt. Baker Ski Area doesn’t run public webcams, and WSDOT has no cameras on SR 542. The snow report, pass report and forecast above are the best current picture."
+  },
+  "chains": {
+    "summary": "Chain controls on SR 542 run from MP 23 to the end of the highway. In winter the road ends at the ski area, because the last 2.7 miles to Artist Point close for the season.",
+    "zones": [
+      {
+        "id": "sixmile",
+        "name": "Six Mile chain-up area (about MP 39)",
+        "lat": 48.9055,
+        "lon": -121.8325,
+        "note": "East of Glacier, before the climb to the ski area. The map pin is approximate."
+      }
+    ]
+  },
+  "rentals": {
+    "span": "Glacier to the mountain",
+    "shops": [
+      {
+        "id": "glacier-ski",
+        "name": "Glacier Ski Shop",
+        "address": "9966 Mount Baker Hwy, Glacier, WA 98244",
+        "lat": 48.89,
+        "lon": -121.94704,
+        "note": "Ski, snowboard, touring and snowshoe rentals in the last town before the mountain.",
+        "url": "https://glacierskishop.com/pages/rent-gear"
+      },
+      {
+        "id": "baker-rentals",
+        "name": "Mt. Baker Ski Area rentals",
+        "address": "White Salmon and Heather Meadows day lodges",
+        "lat": 48.861944,
+        "lon": -121.653889,
+        "note": "On-mountain rentals at both base areas.",
+        "url": "https://www.mtbaker.us/lessons-rentals/daily-rentals/"
+      }
+    ]
+  },
+  "parking": {
+    "title": "Mt. Baker parking",
+    "pill": "Free, first come",
+    "body": [
+      "Day parking is free and first come, first served. Lots can fill on weekends, holidays and powder days, so aim for about 8:00 AM or after noon.",
+      "Traffic is heaviest from about 8:30 to 11:30 AM. Overnight parking needs a reservation."
+    ],
+    "link": "Parking and travel tips"
+  },
+  "extras": [
+    {
+      "title": "WA Sno-Park permits",
+      "body": "State Sno-Parks for tubing, snowshoeing and Nordic skiing need a Sno-Park permit, separate from resort parking. Buy it online before you lose cell service.",
+      "url": "https://parks.wa.gov/winter",
+      "link": "Buy a Sno-Park permit"
+    }
+  ],
+  "gasNote": "the Bellingham and Deming area"
+}

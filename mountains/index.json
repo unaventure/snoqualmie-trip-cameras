@@ -1,0 +1,110 @@
+{
+  "site": {
+    "name": "Mountain Trip Cameras",
+    "repo": "https://github.com/unaventure/snoqualmie-trip-cameras"
+  },
+  "default": "snoqualmie",
+  "order": [
+    "snoqualmie",
+    "stevens",
+    "crystal",
+    "baker",
+    "whitepass",
+    "missionridge",
+    "leavenworth",
+    "spokane",
+    "fortynine",
+    "bluewood",
+    "mountwashington",
+    "louploup",
+    "echo"
+  ],
+  "closures": [
+    {
+      "id": "cayuse",
+      "name": "Cayuse Pass (SR 123)",
+      "pass": 2,
+      "lat": 46.868,
+      "lon": -121.537,
+      "detours": [
+        [
+          {
+            "name": "Morton",
+            "lat": 46.5585,
+            "lon": -122.275
+          }
+        ],
+        [
+          {
+            "name": "Enumclaw",
+            "lat": 47.2043,
+            "lon": -121.9915
+          }
+        ],
+        [
+          {
+            "name": "Snoqualmie Pass",
+            "lat": 47.4243,
+            "lon": -121.4207
+          },
+          {
+            "name": "Enumclaw",
+            "lat": 47.2043,
+            "lon": -121.9915
+          }
+        ]
+      ]
+    },
+    {
+      "id": "chinook",
+      "name": "Chinook Pass (SR 410)",
+      "pass": 3,
+      "lat": 46.872,
+      "lon": -121.516,
+      "detours": [
+        [
+          {
+            "name": "Morton",
+            "lat": 46.5585,
+            "lon": -122.275
+          }
+        ],
+        [
+          {
+            "name": "Enumclaw",
+            "lat": 47.2043,
+            "lon": -121.9915
+          }
+        ],
+        [
+          {
+            "name": "Snoqualmie Pass",
+            "lat": 47.4243,
+            "lon": -121.4207
+          },
+          {
+            "name": "Enumclaw",
+            "lat": 47.2043,
+            "lon": -121.9915
+          }
+        ]
+      ]
+    },
+    {
+      "id": "northcascades",
+      "name": "North Cascades Highway (SR 20)",
+      "pass": 7,
+      "lat": 48.526,
+      "lon": -120.655,
+      "detours": [
+        [
+          {
+            "name": "Wenatchee",
+            "lat": 47.4235,
+            "lon": -120.3103
+          }
+        ]
+      ]
+    }
+  ]
+}

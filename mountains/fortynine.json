@@ -1,0 +1,198 @@
+{
+  "id": "fortynine",
+  "name": "49 Degrees North",
+  "resort": "49 Degrees North Mountain Resort",
+  "short": "49 Degrees North",
+  "accent": "#e0a3ff",
+  "road": {
+    "type": "us",
+    "num": "395",
+    "label": "US 395"
+  },
+  "ridge": [
+    39,
+    43,
+    48,
+    50,
+    70,
+    70,
+    81,
+    83,
+    77,
+    67,
+    77,
+    76,
+    82,
+    76,
+    64,
+    69,
+    56,
+    44,
+    48,
+    35
+  ],
+  "pass": null,
+  "center": [
+    48.3017,
+    -117.562
+  ],
+  "zoom": 14,
+  "defaultDest": "base",
+  "destinations": [
+    {
+      "id": "base",
+      "name": "49 Degrees North base area",
+      "lat": 48.3017,
+      "lon": -117.562,
+      "zoom": 15
+    }
+  ],
+  "jumps": [
+    {
+      "name": "Base area",
+      "dest": "base"
+    }
+  ],
+  "nws": {
+    "grid": "OTX/141,121"
+  },
+  "nwac": null,
+  "report": {
+    "adapter": "page-text",
+    "name": "49 Degrees North",
+    "pages": {
+      "main": "https://www.ski49n.com/mountain-info/expanded-conditions"
+    },
+    "values": {
+      "h24": [
+        "main",
+        "Summit \\| 12 Hours \\| [\\d.]+\" \\| 24 Hours \\| ([\\d.]+)"
+      ],
+      "h48": [
+        "main",
+        "Summit \\| 12 Hours \\| [\\d.]+\" \\| 24 Hours \\| [\\d.]+\" \\| 48 Hours \\| ([\\d.]+)"
+      ],
+      "base": [
+        "main",
+        "Base \\| 12 Hours.*?Snow Depth \\| ([\\d.]+)"
+      ],
+      "summit": [
+        "main",
+        "Summit \\| 12 Hours.*?Snow Depth \\| ([\\d.]+)"
+      ],
+      "season": [
+        "main",
+        "Snowfall YTD \\(summit\\) \\| ([\\d.]+)"
+      ],
+      "trailsOpen": [
+        "main",
+        "Trails Open \\| (\\d+)"
+      ],
+      "conditions": [
+        "main",
+        "Surface Condition \\| ([^|]+)"
+      ],
+      "asOf": [
+        "main",
+        "Last updated: ([^|]+)"
+      ]
+    },
+    "lifts": {
+      "page": "main",
+      "list": "Chairs Operating \\| (.*?) \\| No\\. Trails"
+    },
+    "note": {
+      "page": "main",
+      "after": "Special Notes \\|",
+      "before": "Sign Up For"
+    }
+  },
+  "reportNote": "49 Degrees North lists only the chairs that are running, so there’s no total.",
+  "links": {
+    "report": "https://www.ski49n.com/mountain-info/expanded-conditions",
+    "maps": "https://www.ski49n.com/mountain-info/trail-map-stats",
+    "parking": "https://www.ski49n.com/mountain-services/amenities",
+    "webcams": "https://www.ski49n.com/webcams/"
+  },
+  "corridor": null,
+  "utilities": [
+    {
+      "id": "pse",
+      "name": "Puget Sound Energy",
+      "short": "PSE",
+      "url": "https://www.pse.com/outage/outage-map",
+      "live": true
+    },
+    {
+      "id": "avista",
+      "live": false,
+      "short": "Avista",
+      "name": "Avista",
+      "url": "https://myavista.com/outage"
+    }
+  ],
+  "webcams": {
+    "credit": "49 Degrees North Mountain Resort",
+    "cams": [
+      {
+        "id": "lodge",
+        "name": "Lodge",
+        "tag": "recent still",
+        "kind": "link",
+        "snapshot": "https://www.ski49n.com/webcams/lodge.jpg",
+        "link": "https://www.ski49n.com/webcams/"
+      },
+      {
+        "id": "summit",
+        "name": "Summit",
+        "tag": "recent still",
+        "kind": "link",
+        "snapshot": "https://www.ski49n.com/webcams/summit.jpg",
+        "link": "https://www.ski49n.com/webcams/"
+      },
+      {
+        "id": "sunrise-basin",
+        "name": "Sunrise Basin",
+        "tag": "recent still",
+        "kind": "link",
+        "snapshot": "https://www.ski49n.com/webcams/sunrise.jpg",
+        "link": "https://www.ski49n.com/webcams/"
+      }
+    ]
+  },
+  "chains": {
+    "summary": "The last 10 miles climb Flowery Trail Road from Chewelah. WSDOT posts no chain controls or pass report for it, so carry chains.",
+    "zones": []
+  },
+  "rentals": {
+    "span": "at the mountain",
+    "shops": [
+      {
+        "id": "49-degrees-north-rental-repair-shop",
+        "lat": 48.3017,
+        "lon": -117.562,
+        "name": "49 Degrees North Rental & Repair Shop",
+        "address": "3311 Flowery Trail Rd, Chewelah, WA 99109",
+        "note": "On-mountain rentals and repairs.",
+        "url": "https://www.ski49n.com/mountain-services/rental-repair-shop"
+      }
+    ]
+  },
+  "parking": {
+    "title": "49 Degrees North parking",
+    "pill": "",
+    "body": [
+      "Free, first come, first served. A few premium spots near the Experience Center cost $15 a day."
+    ],
+    "link": "Parking details"
+  },
+  "extras": [
+    {
+      "title": "WA Sno-Park permits",
+      "body": "State Sno-Parks for tubing, snowshoeing and Nordic skiing need a Sno-Park permit, separate from resort parking. Buy it online before you lose cell service.",
+      "url": "https://parks.wa.gov/winter",
+      "link": "Buy a Sno-Park permit"
+    }
+  ],
+  "gasNote": "Chewelah"
+}

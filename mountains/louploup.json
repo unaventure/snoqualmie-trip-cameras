@@ -1,0 +1,195 @@
+{
+  "id": "louploup",
+  "name": "Loup Loup",
+  "resort": "Loup Loup Ski Bowl",
+  "short": "Loup Loup",
+  "accent": "#b8c0ff",
+  "road": {
+    "type": "state",
+    "num": "20",
+    "label": "SR 20"
+  },
+  "ridge": [
+    35,
+    45,
+    46,
+    55,
+    61,
+    67,
+    85,
+    76,
+    90,
+    78,
+    66,
+    76,
+    80,
+    65,
+    83,
+    56,
+    57,
+    51,
+    40,
+    39
+  ],
+  "pass": {
+    "id": 14,
+    "name": "Loup Loup Pass (SR 20)",
+    "slug": "loup-loup",
+    "elevationFt": 4020
+  },
+  "center": [
+    48.39442,
+    -119.91098
+  ],
+  "zoom": 14,
+  "defaultDest": "base",
+  "destinations": [
+    {
+      "id": "base",
+      "name": "Loup Loup base area",
+      "lat": 48.39442,
+      "lon": -119.91098,
+      "zoom": 15
+    }
+  ],
+  "jumps": [
+    {
+      "name": "Base area",
+      "dest": "base"
+    }
+  ],
+  "nws": {
+    "grid": "OTX/68,138"
+  },
+  "nwac": {
+    "zone": "East Slopes North",
+    "slug": "east-slopes-north"
+  },
+  "report": {
+    "adapter": "page-text",
+    "name": "Loup Loup",
+    "pages": {
+      "main": "https://skitheloup.org/mountain/conditions-weather/"
+    },
+    "values": {
+      "h24": [
+        "main",
+        "48-Hour \\| Snowfall \\| [\\d.]+\\D? \\| ([\\d.]+)"
+      ],
+      "h48": [
+        "main",
+        "48-Hour \\| Snowfall \\| [\\d.]+\\D? \\| [\\d.]+\\D? \\| ([\\d.]+)"
+      ],
+      "base": [
+        "main",
+        "Season \\| Snowfall \\| ([\\d.]+)"
+      ],
+      "summit": [
+        "main",
+        "Season \\| Snowfall \\| [\\d.]+\\D? \\| ([\\d.]+)"
+      ],
+      "season": [
+        "main",
+        "Season \\| Snowfall \\| [\\d.]+\\D? \\| [\\d.]+\\D? \\| ([\\d.]+)"
+      ],
+      "open": [
+        "main",
+        "Little Buck Mountain \\| GROOMED \\| (?:Closed \\| NON-GROOMED \\| )?(Open|Closed)"
+      ],
+      "asOf": [
+        "main",
+        "(?:updated|As of) ([\\d/]+)"
+      ]
+    },
+    "note": {
+      "page": "main",
+      "after": "Lower Mountain Camera \\|",
+      "before": "\\| Weather"
+    }
+  },
+  "reportNote": "The Loup posts open or closed, not each lift. It has a quad chair, a Poma and a rope tow.",
+  "links": {
+    "report": "https://skitheloup.org/mountain/conditions-weather/",
+    "maps": null,
+    "parking": "https://skitheloup.org/plan-your-visit/getting-here/",
+    "webcams": "https://skitheloup.org/mountain/conditions-weather/"
+  },
+  "corridor": null,
+  "utilities": [
+    {
+      "id": "pse",
+      "name": "Puget Sound Energy",
+      "short": "PSE",
+      "url": "https://www.pse.com/outage/outage-map",
+      "live": true
+    },
+    {
+      "id": "okanogan-pud",
+      "live": false,
+      "short": "Okanogan PUD",
+      "name": "Okanogan PUD",
+      "url": "https://www.okanoganpud.org/customer-service/outage-center/"
+    }
+  ],
+  "webcams": {
+    "credit": "Loup Loup Ski Bowl",
+    "youtubePage": "https://skitheloup.org/mountain/conditions-weather/",
+    "cams": [
+      {
+        "id": "upper-mountain",
+        "name": "Upper Mountain",
+        "tag": "live stream",
+        "kind": "youtube",
+        "youtube_id": "qp-GrRsWBEQ"
+      },
+      {
+        "id": "lower-mountain",
+        "name": "Lower Mountain",
+        "tag": "live stream",
+        "kind": "youtube",
+        "youtube_id": "1wraMeolGF4"
+      }
+    ]
+  },
+  "chains": {
+    "summary": "The ski area sits just off Loup Loup Pass on SR 20. From the west side, most people cross Blewett Pass first, so check that report too. Carry chains.",
+    "zones": []
+  },
+  "rentals": {
+    "span": "at the mountain",
+    "shops": [
+      {
+        "id": "mountain-recreation-shop",
+        "lat": 48.39442,
+        "lon": -119.91098,
+        "name": "Mountain Recreation Shop",
+        "address": "97 FS 4200 100 Road, Okanogan, WA 98840",
+        "note": "Ski and snowboard rentals and repairs, 8:30 AM to 4 PM on days the mountain is open. You can request gear online.",
+        "url": "https://skitheloup.org/plan-your-visit/mountain-recreation-shop/"
+      }
+    ]
+  },
+  "parking": {
+    "title": "Loup Loup parking",
+    "pill": "",
+    "body": [
+      "Turn off SR 20 at the top of Loup Loup Pass onto Forest Road 4200-100. The main lot is 1.5 miles in."
+    ],
+    "link": "Parking details"
+  },
+  "extras": [
+    {
+      "title": "Days and hours",
+      "body": "Once the season opens, The Loup runs Wednesdays and Fridays through Sundays. First chair is 9 AM and last chair is 3:45 PM.",
+      "url": "https://skitheloup.org/mountain/conditions-weather/",
+      "link": "Conditions and schedule"
+    },
+    {
+      "title": "WA Sno-Park permits",
+      "body": "State Sno-Parks for tubing, snowshoeing and Nordic skiing need a Sno-Park permit, separate from resort parking. Buy it online before you lose cell service.",
+      "url": "https://parks.wa.gov/winter",
+      "link": "Buy a Sno-Park permit"
+    }
+  ],
+  "gasNote": "Okanogan and Twisp"
+}

@@ -1,0 +1,230 @@
+{
+  "id": "whitepass",
+  "name": "White Pass",
+  "resort": "White Pass Ski Area",
+  "short": "White Pass",
+  "accent": "#ffd166",
+  "road": {
+    "type": "us",
+    "num": "12",
+    "label": "US 12"
+  },
+  "ridge": [
+    33,
+    43,
+    52,
+    65,
+    70,
+    74,
+    82,
+    69,
+    87,
+    71,
+    91,
+    70,
+    74,
+    71,
+    66,
+    54,
+    60,
+    47,
+    43,
+    38
+  ],
+  "pass": {
+    "id": 12,
+    "name": "White Pass (US 12)",
+    "slug": "white",
+    "elevationFt": 4500
+  },
+  "center": [
+    46.6373,
+    -121.3913
+  ],
+  "zoom": 14,
+  "defaultDest": "base",
+  "destinations": [
+    {
+      "id": "base",
+      "name": "White Pass base area",
+      "lat": 46.6373,
+      "lon": -121.3913,
+      "zoom": 15
+    }
+  ],
+  "jumps": [
+    {
+      "name": "Base area",
+      "dest": "base"
+    }
+  ],
+  "nws": {
+    "grid": "SEW/145,17"
+  },
+  "nwac": {
+    "zone": "West Slopes South",
+    "slug": "west-slopes-south"
+  },
+  "report": {
+    "adapter": "page-text",
+    "name": "White Pass",
+    "pages": {
+      "main": "https://skiwhitepass.com/the-mountain/snow-report",
+      "snow": {
+        "from": "main",
+        "link": "data-url=\"(https://skiwhitepass\\.com/fragments/blocks/[\\w-]+/shared_component/\\d+)\""
+      },
+      "lifts": "https://skiwhitepass.com/the-mountain/hours-and-lifts"
+    },
+    "values": {
+      "h24": [
+        "snow",
+        "New Snow 24 Hours \\| ([\\d.]+)"
+      ],
+      "base": [
+        "snow",
+        "Base Depth \\| (\\d+)"
+      ],
+      "summit": [
+        "snow",
+        "Base Depth \\| \\d+ ?[-–] ?(\\d+)"
+      ],
+      "asOf": [
+        "snow",
+        "Updated ([^|]+) \\| by White Pass Ski Area"
+      ]
+    },
+    "lifts": {
+      "page": "lifts",
+      "after": "Ride/Time Minutes \\| Vertical \\|",
+      "before": "open Friday",
+      "row": "([^|]+?) \\| (OPEN|ON HOLD|CLOSED|DELAYED|SCHEDULED)(?= \\|)"
+    },
+    "note": {
+      "page": "snow",
+      "after": "Mountain Conditions Notes:",
+      "before": "Snow Report \\| Updated"
+    }
+  },
+  "links": {
+    "report": "https://skiwhitepass.com/the-mountain/snow-report",
+    "maps": "https://skiwhitepass.com/the-mountain/trail-maps",
+    "parking": "https://skiwhitepass.com/the-mountain/getting-here-around",
+    "webcams": "https://skiwhitepass.com/the-mountain/snow-report"
+  },
+  "corridor": null,
+  "utilities": [
+    {
+      "id": "pse",
+      "name": "Puget Sound Energy",
+      "short": "PSE",
+      "url": "https://www.pse.com/outage/outage-map",
+      "live": true
+    },
+    {
+      "id": "lewis-county-pud",
+      "live": false,
+      "short": "Lewis County PUD",
+      "name": "Lewis County PUD",
+      "url": "https://www.lcpud.org"
+    }
+  ],
+  "webcams": {
+    "credit": "White Pass Ski Area",
+    "cams": [
+      {
+        "id": "snow-stake",
+        "name": "Snow Stake",
+        "tag": "recent still",
+        "kind": "link",
+        "snapshot": "https://skiwhitepass.com/webcam-posters/whitepasssnowstake.jpg",
+        "link": "https://skiwhitepass.com/the-mountain/snow-report"
+      },
+      {
+        "id": "base-area",
+        "name": "Base Area",
+        "tag": "recent still",
+        "kind": "link",
+        "snapshot": "https://skiwhitepass.com/webcam-posters/whitepasslive.jpg",
+        "link": "https://skiwhitepass.com/the-mountain/snow-report"
+      },
+      {
+        "id": "high-camp",
+        "name": "High Camp",
+        "tag": "recent still",
+        "kind": "link",
+        "snapshot": "https://skiwhitepass.com/webcam-posters/whitepasshighcamp.jpg",
+        "link": "https://skiwhitepass.com/the-mountain/snow-report"
+      },
+      {
+        "id": "couloir-express",
+        "name": "Couloir Express",
+        "tag": "recent still",
+        "kind": "link",
+        "snapshot": "https://skiwhitepass.com/webcam-posters/couloir.jpg",
+        "link": "https://skiwhitepass.com/the-mountain/snow-report"
+      },
+      {
+        "id": "pigtail-peak",
+        "name": "Pigtail Peak",
+        "tag": "recent still",
+        "kind": "link",
+        "snapshot": "https://skiwhitepass.com/webcam-posters/pigtailpeak.jpg",
+        "link": "https://skiwhitepass.com/the-mountain/snow-report"
+      },
+      {
+        "id": "nordic-center",
+        "name": "Nordic Center",
+        "tag": "recent still",
+        "kind": "link",
+        "snapshot": "https://skiwhitepass.com/webcam-posters/whitepassnordic.jpg",
+        "link": "https://skiwhitepass.com/the-mountain/snow-report"
+      }
+    ]
+  },
+  "chains": {
+    "summary": "Chain controls on US 12 run from Packwood (MP 135) to Naches (MP 187). Use a signed chain-up area or a spot well off the road, never the shoulder.",
+    "zones": []
+  },
+  "rentals": {
+    "span": "Packwood to the pass",
+    "shops": [
+      {
+        "id": "white-pass-sports-hut-packwood",
+        "lat": 46.6072,
+        "lon": -121.67037,
+        "name": "White Pass Sports Hut, Packwood",
+        "address": "13020 US Highway 12, Packwood, WA 98361",
+        "note": "Ski, snowboard, cross-country and snowshoe rentals. Check that it’s open before you count on it.",
+        "url": "https://visitrainier.com/white-pass-sports-hut"
+      },
+      {
+        "id": "white-pass-rental-shop",
+        "lat": 46.6373,
+        "lon": -121.3913,
+        "name": "White Pass Rental Shop",
+        "address": "48935 US Highway 12, White Pass, WA 98937",
+        "note": "Ground floor of the day lodge, opens at 8:00 AM. Reserve online, because reservations are filled first.",
+        "url": "https://skiwhitepass.com/lessons-and-rentals/rental-equipment"
+      }
+    ]
+  },
+  "parking": {
+    "title": "White Pass parking",
+    "pill": "",
+    "body": [
+      "White Pass doesn’t post day-parking rules on its directions page. Check with the resort before a holiday weekend.",
+      "RV spots are in Lot A and need a reservation."
+    ],
+    "link": "Parking details"
+  },
+  "extras": [
+    {
+      "title": "WA Sno-Park permits",
+      "body": "State Sno-Parks for tubing, snowshoeing and Nordic skiing need a Sno-Park permit, separate from resort parking. Buy it online before you lose cell service.",
+      "url": "https://parks.wa.gov/winter",
+      "link": "Buy a Sno-Park permit"
+    }
+  ],
+  "gasNote": "Packwood and Naches"
+}

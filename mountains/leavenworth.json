@@ -1,0 +1,199 @@
+{
+  "id": "leavenworth",
+  "name": "Leavenworth",
+  "resort": "Leavenworth Ski Hill",
+  "short": "Leavenworth",
+  "accent": "#9be564",
+  "road": {
+    "type": "us",
+    "num": "2",
+    "label": "US 2"
+  },
+  "ridge": [
+    35,
+    41,
+    42,
+    63,
+    59,
+    72,
+    76,
+    83,
+    83,
+    92,
+    82,
+    68,
+    85,
+    76,
+    72,
+    64,
+    56,
+    52,
+    46,
+    38
+  ],
+  "pass": {
+    "id": 10,
+    "name": "Stevens Pass (US 2)",
+    "slug": "stevens",
+    "elevationFt": 4061
+  },
+  "center": [
+    47.6142,
+    -120.6696
+  ],
+  "zoom": 14,
+  "defaultDest": "base",
+  "destinations": [
+    {
+      "id": "base",
+      "name": "Leavenworth Ski Hill lodge",
+      "lat": 47.6142,
+      "lon": -120.6696,
+      "zoom": 15
+    }
+  ],
+  "jumps": [
+    {
+      "name": "Base area",
+      "dest": "base"
+    }
+  ],
+  "nws": {
+    "grid": "OTX/37,106"
+  },
+  "nwac": {
+    "zone": "East Slopes Central",
+    "slug": "east-slopes-central"
+  },
+  "report": {
+    "adapter": "page-text",
+    "name": "Leavenworth",
+    "pages": {
+      "main": "https://skileavenworth.com/conditions",
+      "home": "https://skileavenworth.com/"
+    },
+    "values": {
+      "h24": [
+        "main",
+        "24 HRS \\| ([\\d.]+)"
+      ],
+      "d7": [
+        "main",
+        "7 Day \\| ([\\d.]+)"
+      ],
+      "base": [
+        "main",
+        "Base \\| ([\\d.]+)"
+      ],
+      "asOf": [
+        "main",
+        "Reported at: \\| ([^|]+)"
+      ],
+      "hours": [
+        "home",
+        "Alpine skiing & snowboarding \\| ([^|]+?) \\| (?:Open|Closed|On hold)"
+      ],
+      "open": [
+        "home",
+        "Alpine skiing & snowboarding \\| [^|]+? \\| (Open|Closed|On hold)"
+      ]
+    }
+  },
+  "reportNote": "A small community hill with two rope tows and a carpet, so this shows whether it’s open and not a list of lifts.",
+  "links": {
+    "report": "https://skileavenworth.com/conditions",
+    "maps": null,
+    "parking": "https://skileavenworth.com/getting-here",
+    "webcams": "https://skileavenworth.com/webcams"
+  },
+  "corridor": null,
+  "utilities": [
+    {
+      "id": "pse",
+      "name": "Puget Sound Energy",
+      "short": "PSE",
+      "url": "https://www.pse.com/outage/outage-map",
+      "live": true
+    },
+    {
+      "id": "chelan-pud",
+      "live": false,
+      "short": "Chelan PUD",
+      "name": "Chelan PUD",
+      "url": "https://outages.chelanpud.org"
+    }
+  ],
+  "webcams": {
+    "credit": "Leavenworth Ski Hill",
+    "cams": [
+      {
+        "id": "ski-hill",
+        "name": "Ski Hill",
+        "tag": "recent still",
+        "kind": "link",
+        "snapshot": "https://player.brownrice.com/snapshot/brirss58",
+        "link": "https://skileavenworth.com/webcams"
+      },
+      {
+        "id": "tubing-hill",
+        "name": "Tubing hill",
+        "tag": "recent still",
+        "kind": "link",
+        "snapshot": "https://player.brownrice.com/snapshot/brirss57",
+        "link": "https://skileavenworth.com/webcams"
+      },
+      {
+        "id": "icicle-river-trails",
+        "name": "Icicle River Trails",
+        "tag": "recent still",
+        "kind": "link",
+        "snapshot": "https://skileavenworth.com/sites/default/files/webcams/irtimage.jpg",
+        "link": "https://skileavenworth.com/webcams"
+      },
+      {
+        "id": "golf-course",
+        "name": "Golf Course",
+        "tag": "recent still",
+        "kind": "link",
+        "snapshot": "https://skileavenworth.com/sites/default/files/webcams/golfcam.jpg",
+        "link": "https://skileavenworth.com/webcams"
+      }
+    ]
+  },
+  "chains": {
+    "summary": "Chain controls on US 2 run from Index (MP 36) to Dryden (MP 108). Use a signed chain-up area or a spot well off the road, never the shoulder.",
+    "zones": []
+  },
+  "rentals": {
+    "span": "in Leavenworth",
+    "shops": [
+      {
+        "id": "arlberg-sports-haus-leavenworth",
+        "lat": 47.59768,
+        "lon": -120.65611,
+        "name": "Arlberg Sports Haus, Leavenworth",
+        "address": "1207 Front St, Leavenworth, WA 98826",
+        "note": "Ski, snowboard, Nordic, snowshoe and fat bike rentals. The ski hill itself points visitors here.",
+        "url": "https://skileavenworth.com/equipment-rental"
+      }
+    ]
+  },
+  "parking": {
+    "title": "Leavenworth parking",
+    "pill": "",
+    "body": [
+      "Parking is free, with no overnight parking. Space for RVs is limited.",
+      "Link Transit’s free Dial-A-Ride serves Leavenworth. Book ahead."
+    ],
+    "link": "Parking details"
+  },
+  "extras": [
+    {
+      "title": "WA Sno-Park permits",
+      "body": "State Sno-Parks for tubing, snowshoeing and Nordic skiing need a Sno-Park permit, separate from resort parking. Buy it online before you lose cell service.",
+      "url": "https://parks.wa.gov/winter",
+      "link": "Buy a Sno-Park permit"
+    }
+  ],
+  "gasNote": "Leavenworth"
+}
