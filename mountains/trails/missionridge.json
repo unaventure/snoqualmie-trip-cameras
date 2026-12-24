@@ -1,0 +1,9 @@
+{"checked":"2026-12-24","lifts":[
+{"name": "Chair 1", "type": "chair", "from": [47.29182, -120.39973], "to": [47.28583, -120.41063]},
+{"name": "Chair 2 - Wenatchee Express", "type": "chair", "from": [47.28589, -120.40861], "to": [47.27377, -120.42708]},
+{"name": "Chair 4", "type": "chair", "from": [47.29126, -120.39939], "to": [47.28029, -120.4006]},
+{"name": "Chair 3", "type": "chair", "from": [47.28586, -120.40783], "to": [47.2765, -120.41184]},
+{"name": "Pika Peak Rope Tow", "type": "tow", "from": [47.29143, -120.3992], "to": [47.29064, -120.39934]},
+{"name": "100LAPS Rope Tow", "type": "tow", "from": [47.28734, -120.40827], "to": [47.28662, -120.41029]},
+{"name": "Ottobahn Carpet", "type": "carpet", "from": [47.29123, -120.39886], "to": [47.29093, -120.39886]}
+],"runs":null}

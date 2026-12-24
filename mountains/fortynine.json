@@ -115,22 +115,6 @@
     "webcams": "https://www.ski49n.com/webcams/"
   },
   "corridor": null,
-  "utilities": [
-    {
-      "id": "pse",
-      "name": "Puget Sound Energy",
-      "short": "PSE",
-      "url": "https://www.pse.com/outage/outage-map",
-      "live": true
-    },
-    {
-      "id": "avista",
-      "live": false,
-      "short": "Avista",
-      "name": "Avista",
-      "url": "https://myavista.com/outage"
-    }
-  ],
   "webcams": {
     "credit": "49 Degrees North Mountain Resort",
     "cams": [
@@ -194,5 +178,8 @@
       "link": "Buy a Sno-Park permit"
     }
   ],
-  "gasNote": "Chewelah"
+  "gasNote": "Chewelah",
+  "power": {
+    "utility": "avista"
+  }
 }

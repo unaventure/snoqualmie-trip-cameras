@@ -107,22 +107,6 @@
     "webcams": "https://www.mtspokane.com/webcams"
   },
   "corridor": null,
-  "utilities": [
-    {
-      "id": "pse",
-      "name": "Puget Sound Energy",
-      "short": "PSE",
-      "url": "https://www.pse.com/outage/outage-map",
-      "live": true
-    },
-    {
-      "id": "avista",
-      "live": false,
-      "short": "Avista",
-      "name": "Avista",
-      "url": "https://myavista.com/outage"
-    }
-  ],
   "webcams": {
     "credit": "Mt. Spokane Ski & Snowboard Park",
     "youtubePage": "https://www.mtspokane.com/webcams",
@@ -220,5 +204,8 @@
       "link": "Buy a Sno-Park permit"
     }
   ],
-  "gasNote": "Spokane"
+  "gasNote": "Spokane",
+  "power": {
+    "utility": "avista"
+  }
 }

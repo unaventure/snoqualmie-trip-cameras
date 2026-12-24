@@ -113,22 +113,6 @@
     "webcams": "https://skiwhitepass.com/the-mountain/snow-report"
   },
   "corridor": null,
-  "utilities": [
-    {
-      "id": "pse",
-      "name": "Puget Sound Energy",
-      "short": "PSE",
-      "url": "https://www.pse.com/outage/outage-map",
-      "live": true
-    },
-    {
-      "id": "lewis-county-pud",
-      "live": false,
-      "short": "Lewis County PUD",
-      "name": "Lewis County PUD",
-      "url": "https://www.lcpud.org"
-    }
-  ],
   "webcams": {
     "credit": "White Pass Ski Area",
     "cams": [
@@ -226,5 +210,8 @@
       "link": "Buy a Sno-Park permit"
     }
   ],
-  "gasNote": "Packwood and Naches"
+  "gasNote": "Packwood and Naches",
+  "power": {
+    "utility": "lewis"
+  }
 }

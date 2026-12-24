@@ -115,22 +115,6 @@
     "webcams": "https://skitheloup.org/mountain/conditions-weather/"
   },
   "corridor": null,
-  "utilities": [
-    {
-      "id": "pse",
-      "name": "Puget Sound Energy",
-      "short": "PSE",
-      "url": "https://www.pse.com/outage/outage-map",
-      "live": true
-    },
-    {
-      "id": "okanogan-pud",
-      "live": false,
-      "short": "Okanogan PUD",
-      "name": "Okanogan PUD",
-      "url": "https://www.okanoganpud.org/customer-service/outage-center/"
-    }
-  ],
   "webcams": {
     "credit": "Loup Loup Ski Bowl",
     "youtubePage": "https://skitheloup.org/mountain/conditions-weather/",
@@ -191,5 +175,8 @@
       "link": "Buy a Sno-Park permit"
     }
   ],
-  "gasNote": "Okanogan and Twisp"
+  "gasNote": "Okanogan and Twisp",
+  "power": {
+    "utility": "okanogan"
+  }
 }

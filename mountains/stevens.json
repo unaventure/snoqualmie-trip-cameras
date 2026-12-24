@@ -89,29 +89,6 @@
     "webcams": "https://www.stevenspass.com/the-mountain/mountain-conditions/mountain-cams.aspx"
   },
   "corridor": null,
-  "utilities": [
-    {
-      "id": "pse",
-      "name": "Puget Sound Energy",
-      "short": "PSE",
-      "url": "https://www.pse.com/outage/outage-map",
-      "live": true
-    },
-    {
-      "id": "snopud",
-      "name": "Snohomish County PUD",
-      "short": "SnoPUD",
-      "url": "https://outagemap.snopud.com",
-      "live": false
-    },
-    {
-      "id": "chelan",
-      "name": "Chelan PUD",
-      "short": "Chelan PUD",
-      "url": "https://outages.chelanpud.org",
-      "live": false
-    }
-  ],
   "utilityNote": "PSE outages are live. SnoPUD (Monroe to Index) and Chelan PUD (east side) only publish theirs on their own maps.",
   "webcams": {
     "credit": "Stevens Pass",
@@ -202,5 +179,11 @@
       "link": "Buy a Sno-Park permit"
     }
   ],
-  "gasNote": "Monroe, Sultan and Gold Bar"
+  "gasNote": "Monroe, Sultan and Gold Bar",
+  "power": {
+    "utility": "chelan",
+    "also": [
+      "snopud"
+    ]
+  }
 }

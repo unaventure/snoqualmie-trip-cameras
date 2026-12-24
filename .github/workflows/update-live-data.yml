@@ -1,35 +1,83 @@
 name: Update live mountain data
 
+# GitHub's schedule is a backup: it often starts hours late. Each run starts the next one instead,
+# after the wait set on the "refresh-timer" environment (Settings > Environments > refresh-timer > Wait timer: 15).
 on:
   schedule:
-    - cron: "7,22,37,52 * * * *"
+    - cron: "7,37 * * * *"
   workflow_dispatch:
+    inputs:
+      auto:
+        description: "Started by the previous run"
+        type: boolean
+        default: false
   push:
-    paths: ["mountains/**", "scripts/**"]
+    branches: [main]
+    paths: ["mountains/**", "scripts/**", "logic.js", ".github/workflows/update-live-data.yml"]
 
 permissions:
   contents: write
 
-concurrency:
-  group: update-live-data
-  cancel-in-progress: false
-
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
+    concurrency:
+      group: update-live-data
+      cancel-in-progress: false
+    outputs:
+      skip: ${{ steps.check.outputs.skip }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - id: check
+        name: Stop early if another run just did this
+        if: github.event_name == 'schedule' || inputs.auto
+        run: echo "skip=$(node scripts/chain.mjs fresh)" >> "$GITHUB_OUTPUT"
       - run: node --test
+        if: steps.check.outputs.skip != 'yes'
       - run: node scripts/fetch-live-data.mjs
+        if: steps.check.outputs.skip != 'yes'
+      - run: node scripts/send-alerts.mjs
+        if: steps.check.outputs.skip != 'yes'
+        continue-on-error: true
+      - run: node scripts/build-trails.mjs
+        if: steps.check.outputs.skip != 'yes'
+        continue-on-error: true
       - name: Commit refreshed data
+        if: steps.check.outputs.skip != 'yes'
         run: |
-          git add data
+          git add data mountains/trails
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Update live mountain data"
           git pull --rebase && git push
+
+  next:
+    needs: update
+    if: needs.update.outputs.skip != 'yes' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: refresh-timer
+    permissions:
+      contents: read
+      actions: write
+    concurrency:
+      group: refresh-chain
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Start the next refresh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(node scripts/chain.mjs waited)" != "yes" ]; then
+            echo "::warning::The refresh-timer environment has no wait timer, so the site falls back to GitHub's slow schedule. Set it to 15 minutes in Settings > Environments."
+            exit 0
+          fi
+          gh workflow run update-live-data.yml --ref main -f auto=true

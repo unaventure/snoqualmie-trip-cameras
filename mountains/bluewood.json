@@ -103,22 +103,6 @@
     "webcams": "https://bluewood.com/conditions"
   },
   "corridor": null,
-  "utilities": [
-    {
-      "id": "pse",
-      "name": "Puget Sound Energy",
-      "short": "PSE",
-      "url": "https://www.pse.com/outage/outage-map",
-      "live": true
-    },
-    {
-      "id": "pacific-power",
-      "live": false,
-      "short": "Pacific Power",
-      "name": "Pacific Power",
-      "url": "https://www.pacificpower.net"
-    }
-  ],
   "webcams": {
     "credit": "Ski Bluewood",
     "cams": [
@@ -175,5 +159,9 @@
       "link": "Buy a Sno-Park permit"
     }
   ],
-  "gasNote": "Dayton"
+  "gasNote": "Dayton",
+  "power": {
+    "utility": "pacific",
+    "own": "The mountain runs on its own generator."
+  }
 }

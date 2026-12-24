@@ -1,0 +1,10 @@
+{"checked":"2026-12-24","lifts":[
+{"name": "Hidden Treasure", "type": "chair", "from": [47.94155, -117.10061], "to": [47.93209, -117.10686]},
+{"name": "Illuminator", "type": "chair", "from": [47.92218, -117.09861], "to": [47.92511, -117.11238]},
+{"name": "Vista Cruiser", "type": "chair", "from": [47.91605, -117.09934], "to": [47.9229, -117.11248]},
+{"name": "Parkway Express", "type": "chair", "from": [47.92284, -117.09651], "to": [47.93101, -117.10408]},
+{"name": "Beginner's Luck", "type": "chair", "from": [47.92175, -117.09538], "to": [47.92294, -117.0989]},
+{"name": "Northwood", "type": "chair", "from": [47.92893, -117.12991], "to": [47.9234, -117.11296]},
+{"name": "Sunkid Conveyor", "type": "carpet", "from": [47.92145, -117.09548], "to": [47.92142, -117.09592]},
+{"name": "Half Hitch Handle Tow", "type": "tow", "from": [47.93058, -117.10076], "to": [47.93111, -117.10344]}
+],"runs":null}

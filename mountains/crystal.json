@@ -80,9 +80,10 @@
   "report": {
     "adapter": "page-alert",
     "url": "https://www.crystalmountainresort.com/the-mountain/mountain-report-and-webcams",
-    "selector": "alert-content"
+    "selector": "alert-content",
+    "liftie": "crystal-mountain"
   },
-  "reportNote": "Crystal publishes its lift-by-lift status only on its own site, so this panel shows the resort’s latest operations alert.",
+  "reportNote": "Crystal keeps snowfall and its full report on its own site.",
   "links": {
     "report": "https://www.crystalmountainresort.com/the-mountain/mountain-report-and-webcams",
     "maps": "https://www.crystalmountainresort.com/the-mountain/mountain-report-and-webcams",
@@ -90,15 +91,6 @@
     "webcams": "https://www.crystalmountainresort.com/the-mountain/mountain-report-and-webcams/webcams"
   },
   "corridor": null,
-  "utilities": [
-    {
-      "id": "pse",
-      "name": "Puget Sound Energy",
-      "short": "PSE",
-      "url": "https://www.pse.com/outage/outage-map",
-      "live": true
-    }
-  ],
   "webcams": {
     "credit": "Crystal Mountain",
     "cams": [
@@ -197,5 +189,8 @@
       "link": "Buy a Sno-Park permit"
     }
   ],
-  "gasNote": "Enumclaw and Greenwater"
+  "gasNote": "Enumclaw and Greenwater",
+  "power": {
+    "utility": "pse"
+  }
 }

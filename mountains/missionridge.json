@@ -115,22 +115,6 @@
     "webcams": "https://www.missionridge.com/mountain-report/"
   },
   "corridor": null,
-  "utilities": [
-    {
-      "id": "pse",
-      "name": "Puget Sound Energy",
-      "short": "PSE",
-      "url": "https://www.pse.com/outage/outage-map",
-      "live": true
-    },
-    {
-      "id": "chelan-pud",
-      "live": false,
-      "short": "Chelan PUD",
-      "name": "Chelan PUD",
-      "url": "https://outages.chelanpud.org"
-    }
-  ],
   "webcams": {
     "credit": "Mission Ridge Ski & Board Resort",
     "youtubePage": "https://www.missionridge.com/mountain-report/",
@@ -208,5 +192,8 @@
       "link": "Buy a Sno-Park permit"
     }
   ],
-  "gasNote": "Wenatchee"
+  "gasNote": "Wenatchee",
+  "power": {
+    "utility": "chelan"
+  }
 }

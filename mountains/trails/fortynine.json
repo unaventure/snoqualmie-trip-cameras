@@ -1,0 +1,9 @@
+{"checked":"2026-12-24","lifts":[
+{"name": "Northern Spirit Express #1", "type": "chair", "from": [48.30132, -117.56365], "to": [48.28465, -117.57196]},
+{"name": "Grubstake #2", "type": "chair", "from": [48.30182, -117.56527], "to": [48.29144, -117.57211]},
+{"name": "Payday #3", "type": "chair", "from": [48.30231, -117.56655], "to": [48.29753, -117.5696]},
+{"name": "Silver Lode #4", "type": "chair", "from": [48.29691, -117.57777], "to": [48.28445, -117.57245]},
+{"name": "Sunrise Quad #5", "type": "chair", "from": [48.29002, -117.55273], "to": [48.28475, -117.57117]},
+{"name": "Angel Peak #6", "type": "chair", "from": [48.29724, -117.57762], "to": [48.29374, -117.5939]},
+{"name": "Gold Fever #7", "type": "tow", "from": [48.30168, -117.56498], "to": [48.30129, -117.56434]}
+],"runs":null}

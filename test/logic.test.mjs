@@ -122,13 +122,15 @@ test("every mountain file is complete", async () => {
   for (const id of idx.order) {
     const m = await load(`../mountains/${id}.json`);
     assert.equal(m.id, id);
-    for (const k of ["name", "resort", "accent", "road", "center", "destinations", "report", "links", "utilities", "webcams", "chains", "rentals", "parking"]) assert.ok(m[k], `${id}.${k}`);
+    for (const k of ["name", "resort", "accent", "road", "center", "destinations", "report", "links", "power", "webcams", "chains", "rentals", "parking"]) assert.ok(m[k], `${id}.${k}`);
     assert.ok(m.nws?.grid || m.wx?.elevationM, `${id} needs a forecast source`);
     const [W, S, E, N] = m.roads?.bbox || [-124.8, 45.5, -116.9, 49.1];
     for (const k of ["pass", "nwac"]) assert.ok(k in m, `${id}.${k} must be set, or null where none exists`);
     assert.ok(m.destinations.some((d) => d.id === m.defaultDest), `${id} default destination`);
     for (const p of [...m.destinations, ...m.rentals.shops, ...m.chains.zones]) assert.ok(p.lat > S && p.lat < N && p.lon > W && p.lon < E, `${id} ${p.name} is outside its area`);
     for (const j of m.jumps) assert.ok(j.lat || m.destinations.some((d) => d.id === j.dest), `${id} jump ${j.name}`);
+    for (const u of [m.power.utility, ...(m.power.also || [])]) assert.ok(idx.utilities[u], `${id} utility ${u}`);
+    assert.ok((await load(`../mountains/trails/${id}.json`)).lifts, `${id} needs a trails file for the 3D view`);
     if (!m.webcams.cams.length) assert.ok(m.webcams.none, `${id} must say why there are no webcams`);
   }
 });

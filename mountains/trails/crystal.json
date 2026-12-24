@@ -1,0 +1,13 @@
+{"checked":"2026-12-24","lifts":[
+{"name": "Chinook Express", "type": "chair", "from": [46.9346, -121.47528], "to": [46.92929, -121.48831]},
+{"name": "Rainier Express", "type": "chair", "from": [46.929, -121.48855], "to": [46.93539, -121.50029]},
+{"name": "Forest Queen Express", "type": "chair", "from": [46.9259, -121.48371], "to": [46.92422, -121.50154]},
+{"name": "Green Valley", "type": "chair", "from": [46.9398, -121.48985], "to": [46.93779, -121.50001]},
+{"name": "Quicksilver", "type": "chair", "from": [46.93094, -121.47566], "to": [46.923, -121.48223]},
+{"name": "Discovery", "type": "chair", "from": [46.93483, -121.47422], "to": [46.93084, -121.47446]},
+{"name": "Gold Hills", "type": "chair", "from": [46.93364, -121.47379], "to": [46.93061, -121.4677]},
+{"name": "Northway", "type": "chair", "from": [46.95628, -121.48721], "to": [46.94475, -121.49842]},
+{"name": "Mt. Rainier Gondola", "type": "gondola", "from": [46.93565, -121.47489], "to": [46.93559, -121.50063]},
+{"name": "Chair 6", "type": "chair", "from": [46.92234, -121.50216], "to": [46.92827, -121.5047]},
+{"name": "Magic Carpet", "type": "carpet", "from": [46.93476, -121.47393], "to": [46.9342, -121.47384]}
+],"runs":null}

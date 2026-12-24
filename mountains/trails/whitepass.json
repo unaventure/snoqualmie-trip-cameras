@@ -1,0 +1,10 @@
+{"checked":"2026-12-24","lifts":[
+{"name": "Carpet", "type": "carpet", "from": [46.63788, -121.3897], "to": [46.63758, -121.38947]},
+{"name": "Carpet", "type": "tow", "from": [46.63814, -121.38899], "to": [46.63755, -121.3878]},
+{"name": "Far East Triple", "type": "chair", "from": [46.63834, -121.38675], "to": [46.63257, -121.38784]},
+{"name": "Great White Express", "type": "chair", "from": [46.63755, -121.39008], "to": [46.62443, -121.38789]},
+{"name": "4 The Birds", "type": "chair", "from": [46.62486, -121.39885], "to": [46.62391, -121.38846]},
+{"name": "Basin Quad", "type": "chair", "from": [46.61893, -121.39676], "to": [46.60958, -121.40181]},
+{"name": "Couloir Express", "type": "chair", "from": [46.61551, -121.41001], "to": [46.60457, -121.4072]},
+{"name": "Carpet", "type": "carpet", "from": [46.63801, -121.38942], "to": [46.63768, -121.38894]}
+],"runs":null}

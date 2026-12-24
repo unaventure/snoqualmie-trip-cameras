@@ -19,6 +19,12 @@
     "louploup",
     "echo"
   ],
+  "top": [
+    "snoqualmie",
+    "crystal",
+    "stevens",
+    "baker"
+  ],
   "closures": [
     {
       "id": "cayuse",
@@ -106,5 +112,54 @@
         ]
       ]
     }
-  ]
+  ],
+  "utilities": {
+    "pse": {
+      "name": "Puget Sound Energy",
+      "short": "PSE",
+      "url": "https://www.pse.com/outage/outage-map"
+    },
+    "chelan": {
+      "name": "Chelan PUD",
+      "short": "Chelan PUD",
+      "url": "https://outages.chelanpud.org"
+    },
+    "lewis": {
+      "name": "Lewis County PUD",
+      "short": "Lewis County PUD",
+      "url": "https://lcpud.outagemap.coop/"
+    },
+    "okanogan": {
+      "name": "Okanogan PUD",
+      "short": "Okanogan PUD",
+      "url": "https://okanoganpud.outagemap.coop/"
+    },
+    "pacific": {
+      "name": "Pacific Power",
+      "short": "Pacific Power",
+      "url": "https://www.pacificpower.net/outages-safety/outage-map.html"
+    },
+    "avista": {
+      "name": "Avista",
+      "short": "Avista",
+      "url": "https://outagemap.myavista.com/"
+    },
+    "bchydro": {
+      "name": "BC Hydro",
+      "short": "BC Hydro",
+      "url": "https://www.bchydro.com/power-outages/app/outage-map.html"
+    },
+    "snopud": {
+      "name": "Snohomish PUD",
+      "short": "Snohomish PUD",
+      "url": "https://outagemap.snopud.com",
+      "live": false
+    }
+  },
+  "alerts": {
+    "server": "https://ntfy.sh",
+    "prefix": "mountain-trip-cameras",
+    "sender": "unaventure/mountain-trip-cameras",
+    "site": "https://unaventure.github.io/mountain-trip-cameras/"
+  }
 }

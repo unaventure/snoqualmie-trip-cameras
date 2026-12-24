@@ -10,6 +10,8 @@ import { fileURLToPath } from "node:url";
 import { fetchJson, fetchText, stripHtml, UA } from "./lib.mjs";
 import * as drivebc from "./sources/drivebc.mjs";
 import * as avcan from "./sources/avcan.mjs";
+import { READERS, trim } from "./sources/outages.mjs";
+import { powerAt } from "../logic.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const at = (...p) => resolve(ROOT, ...p);
@@ -94,22 +96,6 @@ async function roadAlerts() {
   return [...seen.values()];
 }
 
-async function pseOutages() {
-  const data = await fetchJson("https://www.pse.com/api/sitecore/OutageMap/AnonymoussMapListView", 25000);
-  const out = [];
-  for (const { DataProvider: d = {} } of data.PseMap || []) {
-    const p = d.PointOfInterest || {}, lat = parseFloat(p.Latitude), lon = parseFloat(p.Longitude);
-    if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
-    const a = Object.fromEntries((d.Attributes || []).map((x) => [x.RefName || x.Name, x.Value]));
-    out.push({
-      utility: "pse", area: p.Title || "PSE area", lat: +lat.toFixed(5), lon: +lon.toFixed(5),
-      customers: parseInt(String(a["Customers impacted"] || "0").replace(/\D/g, ""), 10) || 0,
-      status: a.Status || "", eta: a["Est. Restoration time"] || "",
-    });
-  }
-  return out;
-}
-
 async function avalanche() {
   const data = await fetchJson("https://api.avalanche.org/v2/public/products/map-layer/NWAC");
   return Object.fromEntries((data.features || []).map(({ properties: p }) => [p.name, {
@@ -163,15 +149,17 @@ export async function main() {
   const now = new Date().toISOString();
   // On failure keep the last good value, marked with the time it was good.
   const wrap = async (name, fn, old) => {
+    // One more try after a pause: pages sometimes answer half-built. A site that says no (4xx) is left alone.
+    const twice = () => fn().catch(async (e) => { if (/HTTP 4\d\d/.test(e?.message || "")) throw e; await new Promise((r) => setTimeout(r, 4000)); return fn(); });
     try {
-      const v = await fn();
+      const v = await twice();
       sources[name] = { ok: true, at: now };
       return v;
     } catch (e) {
       const was = prev.sources?.[name]?.at || null;
       sources[name] = { ok: false, error: e?.message || String(e), at: was };
       console.error(`[${name}] ${sources[name].error}`);
-      return was && Date.now() - Date.parse(was) < 3 * 3600e3 ? old ?? null : null;
+      return was && Date.now() - Date.parse(was) < (name.startsWith("power.") ? 1 : 3) * 3600e3 ? old ?? null : null;
     }
   };
   // Areas outside Washington bring their own road source. One request covers them all.
@@ -180,10 +168,10 @@ export async function main() {
   bc?.catch(() => {}); // reported below, by each part that needs it
   const ttIds = mountains.flatMap((m) => (m.corridor ? [m.corridor.upId, m.corridor.downId, ...(m.corridor.approach?.ids || [])] : []));
 
-  const [tt, alerts, outages, avy, cams, closures, bcAlerts, bcCams, ...per] = await Promise.all([
+  const [tt, alerts, power, avy, cams, closures, bcAlerts, bcCams, ...per] = await Promise.all([
     wrap("travelTimes", () => travelTimes(ttIds), prev.travelTimes),
     wrap("roadAlerts", roadAlerts, prev.roadAlerts?.filter((a) => !a.id.startsWith("bc-"))),
-    wrap("pse", pseOutages, prev.outages),
+    Promise.all(Object.entries(READERS).map(([id, read]) => wrap(`power.${id}`, async () => trim(await read(), mountains), prev.outages?.filter((o) => o.utility === id)))),
     wrap("nwac", avalanche, prev._avy),
     wrap("cameras", cameraInventory),
     wrap("closures", () => seasonalClosures(index.closures), prev.closures),
@@ -202,9 +190,15 @@ export async function main() {
     }),
   ]);
 
-  const live = { generatedAt: now, sources, travelTimes: tt || [], roadAlerts: alerts && [...alerts.filter((a) => !a.id.startsWith("bc-")), ...(bcAlerts || [])], abroadOk: !bc || Boolean(bcAlerts), closures: closures || {}, outages, mountains: {} };
+  // Which utilities answered matters as much as what they said: silence is not "no outages".
+  const powered = Object.fromEntries(Object.keys(READERS).map((id, i) => [id, power[i] != null])), outages = power.some(Boolean) ? power.flatMap((x) => x || []) : null;
+  const near = await Promise.all(mountains.map(async (m) => {
+    const lifts = (await readJson(at(`mountains/trails/${m.id}.json`)))?.lifts || [];
+    return powerAt([...m.destinations.map((d) => [d.lat, d.lon]), ...lifts.flatMap((l) => [l.from, l.to])], outages, powered[m.power.utility]);
+  }));
+  const live = { generatedAt: now, sources, utilities: Object.fromEntries(Object.entries(index.utilities || {}).map(([k, u]) => [k, { short: u.short }])), travelTimes: tt || [], roadAlerts: alerts && [...alerts.filter((a) => !a.id.startsWith("bc-")), ...(bcAlerts || [])], abroadOk: !bc || Boolean(bcAlerts), closures: closures || {}, powered, outages, mountains: {} };
   mountains.forEach((m, i) => {
-    live.mountains[m.id] = { ...per[i], nwac: !m.nwac ? null : m.nwac.provider ? per[i].nwac : avy?.[m.nwac.zone] || (avy ? null : prev.mountains?.[m.id]?.nwac) || null };
+    live.mountains[m.id] = { ...per[i], power: near[i], nwac: !m.nwac ? null : m.nwac.provider ? per[i].nwac : avy?.[m.nwac.zone] || (avy ? null : prev.mountains?.[m.id]?.nwac) || null };
   });
   await mkdir(at("data"), { recursive: true });
   await writeFile(at("data/live.json"), JSON.stringify(live));

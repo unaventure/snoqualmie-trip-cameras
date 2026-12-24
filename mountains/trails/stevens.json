@@ -1,0 +1,16 @@
+{"checked":"2026-12-24","lifts":[
+{"name": "7th Heaven", "type": "chair", "from": [47.73456, -121.1062], "to": [47.73361, -121.10392]},
+{"name": "Tye Mill", "type": "chair", "from": [47.73397, -121.09024], "to": [47.73163, -121.08523]},
+{"name": "Hogsback Express", "type": "chair", "from": [47.74385, -121.0916], "to": [47.73594, -121.09735]},
+{"name": "Brooks Express", "type": "chair", "from": [47.74431, -121.09248], "to": [47.73812, -121.10679]},
+{"name": "Skyline Express", "type": "chair", "from": [47.74398, -121.09253], "to": [47.73446, -121.10747]},
+{"name": "Daisy", "type": "chair", "from": [47.74339, -121.09107], "to": [47.73805, -121.0916]},
+{"name": "Kehr's Chair", "type": "chair", "from": [47.74382, -121.08912], "to": [47.74184, -121.08163]},
+{"name": "Double Diamond", "type": "chair", "from": [47.74148, -121.08187], "to": [47.73914, -121.079]},
+{"name": "Southern Cross", "type": "chair", "from": [47.73074, -121.06902], "to": [47.73894, -121.0789]},
+{"name": "Jupiter Express", "type": "chair", "from": [47.731, -121.06966], "to": [47.73193, -121.08484]},
+{"name": null, "type": "carpet", "from": [47.74346, -121.08995], "to": [47.74319, -121.0899]},
+{"name": null, "type": "carpet", "from": [47.74319, -121.08971], "to": [47.7425, -121.09005]},
+{"name": null, "type": "tow", "from": [47.74402, -121.09112], "to": [47.74428, -121.09029]},
+{"name": null, "type": "tow", "from": [47.74398, -121.09112], "to": [47.74428, -121.09029]}
+],"runs":null}

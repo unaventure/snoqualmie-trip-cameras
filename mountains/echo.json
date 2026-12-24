@@ -91,22 +91,6 @@
     "webcams": "https://www.skiechovalley.com/webcams"
   },
   "corridor": null,
-  "utilities": [
-    {
-      "id": "pse",
-      "name": "Puget Sound Energy",
-      "short": "PSE",
-      "url": "https://www.pse.com/outage/outage-map",
-      "live": true
-    },
-    {
-      "id": "chelan-pud",
-      "live": false,
-      "short": "Chelan PUD",
-      "name": "Chelan PUD",
-      "url": "https://outages.chelanpud.org"
-    }
-  ],
   "webcams": {
     "credit": "Echo Valley Ski Area",
     "cams": [
@@ -168,5 +152,8 @@
       "link": "Buy a Sno-Park permit"
     }
   ],
-  "gasNote": "Chelan and Manson"
+  "gasNote": "Chelan and Manson",
+  "power": {
+    "utility": "chelan"
+  }
 }

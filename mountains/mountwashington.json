@@ -120,15 +120,6 @@
     "webcams": "https://www.mountwashington.ca/webcams/"
   },
   "corridor": null,
-  "utilities": [
-    {
-      "id": "bc-hydro",
-      "name": "BC Hydro",
-      "short": "BC Hydro",
-      "url": "https://www.bchydro.com/power-outages/app/outage-map.html",
-      "live": false
-    }
-  ],
   "webcams": {
     "credit": "Mount Washington Alpine Resort",
     "cams": [
@@ -250,5 +241,8 @@
   "clock": {
     "utcOffset": -7,
     "note": "B.C. is an hour ahead of Washington from November to March. Times you enter and see here are Washington time."
+  },
+  "power": {
+    "utility": "bchydro"
   }
 }

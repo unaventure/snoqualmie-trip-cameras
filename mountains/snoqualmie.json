@@ -143,15 +143,6 @@
       "lon": -122.0326
     }
   },
-  "utilities": [
-    {
-      "id": "pse",
-      "name": "Puget Sound Energy",
-      "short": "PSE",
-      "url": "https://www.pse.com/outage/outage-map",
-      "live": true
-    }
-  ],
   "webcams": {
     "credit": "Summit at Snoqualmie",
     "cams": [
@@ -298,5 +289,9 @@
       "link": "Buy a Sno-Park permit"
     }
   ],
-  "gasNote": "Issaquah Exit 15 and North Bend Exits 31 and 32"
+  "gasNote": "Issaquah Exit 15 and North Bend Exits 31 and 32",
+  "power": {
+    "utility": "pse"
+  },
+  "trailRadius": 6500
 }

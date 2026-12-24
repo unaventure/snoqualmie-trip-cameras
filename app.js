@@ -13,6 +13,7 @@ const ICON = {
   snow: '<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500 12 7l2.500-2.500M9.500 19.500 12 17l2.500 2.500"/>',
   temp: '<path d="M10 13.500V5a2 2 0 0 1 4 0v8.500a4 4 0 1 1-4 0z"/>',
   avy: '<path d="M3 19 10 6l4 7 2-3 5 9zM12 10v3.500M12 16v.1"/>',
+  bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 20.500h4"/>',
   bolt: '<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>', ski: '<path d="M4 20 18 4M8 21 21 7M9 12l3 3"/>',
   fuel: '<path d="M5 20V5h8v15M4 20h10M5 10h8M13 9l4 2v6a1.500 1.500 0 0 0 3 0V9l-3-3"/>', cup: '<path d="M5 9h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 10h2a2 2 0 0 1 0 5h-2M9 3v3M12.500 3v3"/>',
 };
@@ -27,7 +28,7 @@ const shield = (r) => `<span class="shield ${r.type}${r.type === "us" && String(
 
 // ---------- State ----------
 let site, mountains = {}, order = [], m = null, live = null, cameras = null;
-let area = null, home = false, trip = null, planTomorrow = false, runId = 0, nwsId = 0;
+let best = null, area = null, home = false, trip = null, planTomorrow = false, runId = 0, nwsId = 0;
 const D = () => live?.mountains?.[m.id] || {};
 const WHO = () => m.roads?.name || "WSDOT", BOTH = () => (m.roads ? `WSDOT and ${m.roads.name}` : "WSDOT");
 const passUrl = () => m.roads?.url || (m.pass ? `https://wsdot.com/travel/real-time/mountainpasses/${m.pass.slug}` : "https://wsdot.com/travel/real-time/map");
@@ -71,18 +72,37 @@ function snowfall() {
   };
   flakes.raf = requestAnimationFrame(step);
 }
-function renderBoard() {
-  $("board").classList.toggle("many", order.length > 6);
-  $("board").innerHTML = order.map((id) => {
-    const x = mountains[id], d = live?.mountains?.[id], v = live ? L10.verdict(x, live) : { cls: "stale", word: "Loading" };
-    const snow = L10.newSnow(d?.report), lifts = L10.liftState(d?.report);
-    const road = d?.pass ? (L10.worstRestriction(d.pass).level ? L10.worstRestriction(d.pass).short : "No restriction posted") : x.pass ? "Road report missing" : "No WSDOT road report";
-    return `<a class="peak" style="--c:${x.accent}" href="?m=${id}" data-m="${id}" ${id === m.id ? 'aria-current="page"' : ""}>
+/** One mountain's card. With b, a place in the ranking, it says how it did. */
+function mtnCard(id, b, i) {
+  const x = mountains[id], d = live?.mountains?.[id], v = live ? L10.verdict(x, live) : { cls: "stale", word: "Loading" };
+  const snow = L10.newSnow(d?.report), lifts = L10.liftState(d?.report), dark = d?.power?.state === "out" && !x.power.own;
+  const road = d?.pass ? (L10.worstRestriction(d.pass).level ? L10.worstRestriction(d.pass).short : "No restriction posted") : x.pass ? "Road report missing" : "No WSDOT road report";
+  return `<a class="peak${b?.out ? " far" : ""}" style="--c:${x.accent}" href="?m=${id}" data-m="${id}" ${id === m.id ? 'aria-current="page"' : ""}>
       <span class="peak-name">${shield(x.road)}${esc(x.name)}</span>
       <span class="peak-snow">${snow == null ? "–" : +snow.toFixed(1) + '"'}<small>${live && snow == null ? "see resort" : "new in 24h"}</small></span>
       <span class="call ${v.cls}">${esc(v.word)}</span>
-      <span class="peak-info">${live ? `${esc(road)}<br>${esc(lifts.text)}` : "&nbsp;<br>&nbsp;"}</span></a>`;
-  }).join("");
+      <span class="peak-info">${b ? `<b>${b.out ? esc(b.out) : `#${i + 1}, ${duration(b.min)}${b.ferry ? " with the ferry" : ""}`}</b>` : ""}<span>${live ? `${esc(road)}<br>${esc(lifts.text)}${dark ? `<br><em>${icon("bolt")}Power out at the lifts</em>` : ""}` : "&nbsp;<br>&nbsp;"}</span></span></a>`;
+}
+const myTop = () => L10.topFour(JSON.parse(store.get("mtc_top") || "null"), site.top, order);
+function renderBoard() {
+  const top = myTop(), rest = order.filter((id) => !top.includes(id)), here = rest.includes(m.id);
+  $("board").innerHTML = top.map((id) => mtnCard(id)).join("");
+  $("more-board").innerHTML = rest.map((id) => mtnCard(id)).join("");
+  const snow = (id) => L10.newSnow(live?.mountains?.[id]?.report) ?? -1, deep = [...rest].sort((a, b) => snow(b) - snow(a))[0], most = snow(deep) > Math.max(...top.map(snow));
+  $("more-count").textContent = `${rest.length} more mountains`;
+  $("more-hint").textContent = here ? `Showing ${m.name}` : most ? `Most new snow: ${mountains[deep].name}, ${+snow(deep).toFixed(1)}"` : "";
+  const opts = (ids) => ids.map((id) => `<option value="${id}">${esc(mountains[id].name)}</option>`).join("");
+  $("mtn-switch").innerHTML = `<optgroup label="My top 4">${opts(top)}</optgroup><optgroup label="More mountains">${opts(rest)}</optgroup>`; $("mtn-switch").value = m.id;
+}
+function openTop() {
+  const draw = () => {
+    const top = myTop();
+    $("top-spots").innerHTML = top.map((id, i) => `<label class="field"><span>Spot ${i + 1}</span><select data-spot="${i}">${order.map((o) => `<option value="${o}" ${o === id ? "selected" : ""}>${esc(mountains[o].name)}</option>`).join("")}</select></label>`).join("");
+    $("top-reset").hidden = top.join() === site.top.join();
+  };
+  $("top-spots").onchange = (e) => { const i = +e.target.dataset.spot; store.set("mtc_top", JSON.stringify(L10.setSpot(myTop(), i, e.target.value))); draw(); renderBoard(); $("top-spots").querySelector(`[data-spot="${i}"]`).focus(); };
+  $("top-reset").onclick = () => { store.set("mtc_top", "null"); draw(); renderBoard(); $("top-close").focus(); };
+  draw(); $("top-box").showModal();
 }
 
 // ---------- Mountain panels ----------
@@ -92,15 +112,30 @@ function renderHead() {
   $("shield").innerHTML = shield(m.road);
   $("mtn-name").textContent = m.resort;
   $("mtn-sub").textContent = `Up ${m.road.label}${L10.clockDiffers(m.clock) ? `. ${m.clock.note}` : ""}`;
-  $("quick").innerHTML = [[passUrl(), `${WHO()} report`], [m.links.report, "Resort report"], [m.links.parking, "Parking"], [m.links.webcams, "Webcams"], [`https://www.waze.com/live-map/directions?to=ll.${m.center[0]}%2C${m.center[1]}`, "Waze"]].filter(([u]) => u).map(([u, t]) => ext(u, t)).join("");
+  $("mtn-switch").value = m.id;
+  $("quick").innerHTML = `<button type="button" class="small" id="alert-open">${icon("bell")}Get phone alerts</button>` + [[passUrl(), `${WHO()} report`], [m.links.report, "Resort report"], [m.links.parking, "Parking"], [m.links.webcams, "Webcams"], [`https://www.waze.com/live-map/directions?to=ll.${m.center[0]}%2C${m.center[1]}`, "Waze"]].filter(([u]) => u).map(([u, t]) => ext(u, t)).join("");
+}
+const utility = (id) => site.utilities[id] || {};
+/** What the local utility says about the lifts. It never guesses why lifts are closed. */
+function powerNote() {
+  const p = D().power, u = utility(m.power.utility), map = u.url ? ext(u.url, `${u.short} outage map`) : "";
+  if (m.power.own) return `<p class="meta power-ok">${icon("bolt")}${esc(m.power.own)}</p>`;
+  if (!p) return "";
+  if (p.state === "unknown") return `<p class="meta power-ok">${icon("bolt")}${esc(u.short)}’s outage feed didn’t load, so the power status is unknown. ${map}</p>`;
+  const o = p.outages[0];
+  if (p.state === "none") return `<p class="meta power-ok">${icon("bolt")}No outage within 5 miles of the lifts in ${esc(u.short)}’s feed.</p>`;
+  const who = utility(o.utility), people = `${p.customers.toLocaleString()} customer${p.customers === 1 ? "" : "s"}`;
+  if (p.state === "near") return `<p class="meta power-ok">${icon("bolt")}No outage at the lifts. The nearest is ${o.miles} miles away (${o.customers.toLocaleString()} customer${o.customers === 1 ? "" : "s"}, ${esc(who.short)}).</p>`;
+  const n = L10.liftState(D().report).kind, eta = o.eta ? ` ${esc(who.short)}’s repair estimate is ${esc(o.eta)}.` : ` ${esc(who.short)} hasn’t given a repair time.`;
+  return `<div class="power-out">${icon("bolt")}<div><strong>Power is out at the lifts</strong><p>${people} without power${o.since ? ` since ${esc(L10.sinceText(o.since))}` : ""}. Cause: ${esc((o.cause || "not given").toLowerCase())}.${eta}</p><p class="meta">${n === "open" ? "Some lifts are running anyway." : n === "none" ? "No lifts are running. We can’t confirm the outage is why." : ""} ${ext(who.url, `${who.short} outage map`)}</p></div></div>`;
 }
 const stat = (value, label, cls = "") => (value == null ? "" : `<div class="stat ${cls}"><b>${value}</b><span>${label}</span></div>`);
 
 function renderReport() {
   const r = D().report, n = D().nwac, el = $("mtn-body");
-  $("mtn-updated").textContent = r?.updatedText || (r?.updatedAt ? `Updated ${stamp(r.updatedAt)}` : r ? "" : "Unavailable");
+  $("mtn-updated").textContent = r?.updatedText || (r?.updatedAt ? `${r.credit ? "Lifts checked" : "Updated"} ${stamp(r.updatedAt)}` : r ? "" : "Unavailable");
   const avy = n?.danger && n.level > 0 ? `<div class="stat"><b class="avy"><i style="background:${esc(n.color)}"></i>${esc(n.danger[0].toUpperCase() + n.danger.slice(1))} <small>${n.level}/5</small></b><span>Avalanche danger, ${esc(n.zone)}</span></div>` : "";
-  if (!r) { el.innerHTML = `<div class="stats">${avy}</div><p class="callout">The resort’s report didn’t load in the last update. ${ext(m.links.report, "Open the resort report")}</p>`; return; }
+  if (!r) { el.innerHTML = `<div class="stats">${avy}</div>${powerNote()}<p class="callout">The resort’s report didn’t load in the last update. ${ext(m.links.report, "Open the resort report")}</p>`; return; }
   const snow = L10.newSnow(r), base = L10.baseDepth(r), st = L10.liftState(r);
   const old = st.kind === "old";
   const season = (r.snow || []).map((s) => parseFloat(s.season)).filter(Number.isFinite);
@@ -122,13 +157,13 @@ function renderReport() {
   const note = r.note || [];
   let cut = 0, chars = 0;
   while (cut < note.length && chars < 140) chars += note[cut++].length; // skip past date-only lines
-  el.innerHTML = `<div class="stats">${stats}</div>
+  el.innerHTML = `<div class="stats">${stats}</div>${powerNote()}
     ${r.alert ? `<p class="callout warn">${esc(r.alert)}</p>` : ""}
     ${old ? `<p class="callout warn">This report is from ${esc(r.planDate || r.asOf)}. Today’s isn’t posted yet, so check with the resort.</p>` : ""}
     ${r.conditions ? `<p class="note"><strong>Conditions:</strong> ${esc(r.conditions)}</p>` : ""}
     ${note.length ? `<div class="note">${note.slice(0, cut).map((p) => `<p>${esc(p)}</p>`).join("")}${note.length > cut ? `<div id="more" hidden>${note.slice(cut).map((p) => `<p>${esc(p)}</p>`).join("")}</div><button type="button" class="link" id="more-btn" aria-expanded="false">Read the full report</button>` : ""}</div>` : ""}
     ${tabs}${lifts}
-    ${m.reportNote ? `<p class="meta" style="margin-top:.9rem">${esc(m.reportNote)} ${ext(m.links.report, "Open it")}</p>` : ""}`;
+    ${m.reportNote ? `<p class="meta" style="margin-top:.9rem">${esc(m.reportNote)} ${ext(m.links.report, "Open it")}</p>` : ""}${r.credit ? `<p class="meta" style="margin-top:.4rem">${ext(r.credit.url, r.credit.text)}</p>` : ""}`;
   $("more-btn")?.addEventListener("click", (e) => { const open = $("more").hidden; $("more").hidden = !open; e.target.textContent = open ? "Show less" : "Read the full report"; e.target.setAttribute("aria-expanded", open); });
   el.querySelectorAll("[data-area]").forEach((b) => b.addEventListener("click", () => { area = b.dataset.area; renderReport(); el.querySelector(`[data-area="${area}"]`)?.focus(); }));
 }
@@ -246,6 +281,16 @@ function initMap() {
   $("mode-mountain").addEventListener("click", () => setMode("mountain"));
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-pin]"); if (b) showPin(b.dataset.pin); });
 }
+/** With no trip planned, the map shows the outage at the lifts. */
+function mapPower() {
+  if (trip) return;
+  layers.power.clearLayers();
+  for (const o of D().power?.outages || []) {
+    const html = `<strong>Power outage, ${esc(o.area)}</strong><p>${o.customers.toLocaleString()} customer${o.customers === 1 ? "" : "s"}${o.since ? `, since ${esc(L10.sinceText(o.since))}` : ""}</p>${ext(utility(o.utility).url, `${utility(o.utility).short} outage map`)}`;
+    if (o.poly) L.polygon(o.poly, { color: "#facc15", weight: 2, fillOpacity: 0.14 }).bindPopup(html).addTo(layers.power);
+    L.marker([o.lat, o.lon], { icon: pin("power", icon("bolt"), 24), title: "Power outage" }).bindPopup(html, { maxWidth: 270 }).addTo(layers.power);
+  }
+}
 function setMode(next, move = true) {
   mode = next;
   for (const k of ["route", "mountain"]) { base[k].forEach((l) => (k === next ? l.addTo(map) : map.removeLayer(l))); $(`mode-${k}`).setAttribute("aria-pressed", k === next); }
@@ -352,12 +397,12 @@ async function runTrip() {
     trip = { route: r.line, cum, total, min: r.min, miles: r.miles, from, to, dest, home: goingHome, ferry: r.ferry, detour: r.detour, border: me.country !== (m.country || "us"), cams, radius, alerts, out, stamp: Date.now(), bounds: L.latLngBounds(r.line.map(([x, y]) => [y, x])) };
     trip.est = estimateTrip();
     renderTrip();
-    say(`${cams.length} ${m.roads ? "road" : "WSDOT"} cameras, ${alerts.length} road alert${alerts.length === 1 ? "" : "s"} and ${out.length} PSE power outage${out.length === 1 ? "" : "s"} on your ${r.miles.toFixed(0)}-mile drive ${goingHome ? "home" : `to ${dest.name}`}.${cameras ? "" : " The camera list didn’t load, so try again in a minute."}`);
+    say(`${cams.length} ${m.roads ? "road" : "WSDOT"} cameras, ${alerts.length} road alert${alerts.length === 1 ? "" : "s"} and ${out.length} power outage${out.length === 1 ? "" : "s"} on your ${r.miles.toFixed(0)}-mile drive ${goingHome ? "home" : `to ${dest.name}`}.${cameras ? "" : " The camera list didn’t load, so try again in a minute."}`);
   } catch (e) {
     if (id === runId) say(e.message || "Something went wrong. Try again.", true);
   } finally { if (id === runId) $("go").disabled = false; }
 }
-function clearTrip() { runId++; stopRide(); trip = null; $("go").disabled = false; say(""); for (const k of ["eta", "checks", "alerts", "route"]) $(k).hidden = true; $("map-h").textContent = `${m.name} map`; renderLeave(); }
+function clearTrip() { runId++; stopRide(); trip = null;  $("go").disabled = false; say(""); for (const k of ["eta", "checks", "alerts", "route"]) $(k).hidden = true; $("map-h").textContent = `${m.name} map`; renderLeave(); }
 const imgUrl = (c) => `${c.u}${c.u.includes("?") ? "&" : "?"}t=${trip.stamp}`;
 const mi = (n) => `<span class="mile">Mile<br>${Math.round(n)}</span>`;
 
@@ -379,7 +424,7 @@ function renderTrip() {
     card(crash ? "bad" : "", !known ? "Unknown" : crash ? `${crash} crash${crash === 1 ? "" : "es"}` : "No crashes", known ? `reported by ${BOTH()} within a mile of your route` : `${BOTH()} alerts didn’t all load`) +
     card(closed ? "bad" : t.alerts.length ? "warn" : "", !known ? "Unknown" : closed ? `${closed} closure${closed === 1 ? "" : "s"}` : `${t.alerts.length} other alert${t.alerts.length === 1 ? "" : "s"}`, "road work, restrictions and closures") +
     card(police ? "warn" : "", !known ? "Unknown" : police ? `${police} police alert${police === 1 ? "" : "s"}` : "No police activity", `police incidents ${BOTH()} posted`) +
-    card(t.out.length ? "warn" : "", !pse ? "Unknown" : t.out.length ? `${t.out.length} power outage${t.out.length === 1 ? "" : "s"}` : "No PSE outages", `${pse && t.out.length ? `${cust.toLocaleString()} customers within 2.5 miles. ` : ""}${m.utilities.map((u) => ext(u.url, `${u.short} map`)).join(" · ")}`);
+    card(t.out.length ? "warn" : "", !pse ? "Unknown" : t.out.length ? `${t.out.length} power outage${t.out.length === 1 ? "" : "s"}` : "No outages listed", `${pse && t.out.length ? `${cust.toLocaleString()} customers within 2.5 miles. ` : ""}${[...new Set([...t.out.map((o) => o.utility), m.power.utility, ...(m.power.also || []), ...(m.roads ? [] : ["pse"])])].slice(0, 3).map((u) => ext(utility(u).url, `${utility(u).short} map`)).join(" · ")}`);
 
   $("map-h").textContent = t.home ? `Drive home from ${t.dest.name}` : `Drive to ${t.dest.name}`;
   for (const k of ["route", "cams", "alerts", "power"]) layers[k].clearLayers();
@@ -469,8 +514,101 @@ function setDirection(h) {
   renderLeave(); if (trip) runTrip();
 }
 
+// ---------- Best mountain for me ----------
+const say2 = (t, bad = false) => { $("best-status").textContent = t; $("best-status").classList.toggle("error", bad); };
+/** One table of drive times between home, every mountain, the closed passes and the ways around them. */
+async function driveTimes(me) {
+  const shut = (site.closures || []).filter((c) => live?.closures?.[c.id] ?? L10.closedSeason()), stops = [me, ...order.map((id) => mountains[id].destinations.find((d) => d.id === mountains[id].defaultDest) || mountains[id].destinations[0]), ...shut], seen = new Map();
+  const row = (p) => { const k = `${p.lat},${p.lon}`; if (!seen.has(k)) { seen.set(k, stops.length); stops.push(p); } return seen.get(k); };
+  const ways = shut.flatMap((c) => c.detours.map((v) => v.map(row)));
+  const j = await getJson(`https://router.project-osrm.org/table/v1/driving/${stops.map((p) => `${(+p.lon).toFixed(5)},${(+p.lat).toFixed(5)}`).join(";")}?annotations=duration`).catch(() => { throw new Error("The drive-time service didn’t answer. Try again in a minute."); });
+  if (!j.durations) throw new Error("No driving route found from there.");
+  const t = j.durations.map((r) => r.map((s) => (s == null ? null : s / 60))), closed = shut.map((_, i) => 1 + order.length + i);
+  return Object.fromEntries(order.map((id, i) => {
+    const x = mountains[id], d = L10.openDrive(t, 0, 1 + i, closed, ways); if (!d) return [id, null];
+    const up = live?.travelTimes?.find((q) => q.id === x.corridor?.upId), delay = Math.max(0, (up?.currentMin ?? 0) - (up?.averageMin ?? 0));
+    return [id, { ...d, min: d.min + delay + (x.ferry?.checkIn || 0), ferry: Boolean(x.ferry) }];
+  }));
+}
+function rerank() {
+  if (!best) return;
+  best.rows = L10.rank({ mountains: order.map((id) => mountains[id]), live, minutes: best.minutes, style: $("best-style").value, maxMin: +$("best-max").value, awd: $("best-awd").checked });
+  const top = best.rows[0], x = mountains[top.id], late = L10.pacific().min >= 16 * 60, el = $("best-pick"), second = best.rows[1];
+  el.hidden = false; $("best-clear").hidden = false;
+  if (top.out) { el.innerHTML = `<p><strong>Nothing fits right now.</strong> The closest is ${esc(x.resort)}: ${esc(top.out)}. Try a longer drive.</p>`; return renderRanks(); }
+  el.style.setProperty("--c", x.accent);
+  el.innerHTML = `<div><p class="big">${esc(x.resort)}</p><p>${duration(top.min)}${top.ferry ? " with the ferry check-in" : ""}, ${esc(top.why.join(", "))}.${top.detour ? " The route goes around a pass that’s closed for winter." : ""}</p><p class="meta">${second && !second.out ? `Next best: ${esc(mountains[second.id].resort)}, ${duration(second.min)}. ` : ""}${late ? "Lifts are done for today, so take this as a guide for tomorrow. " : ""}Times are for normal roads, so allow extra in snow.</p></div>${top.id === m.id ? "" : `<button type="button" class="primary" data-pick="${top.id}">Show ${esc(x.name)}</button>`}`;
+  renderRanks();
+}
+function renderRanks() {
+  const cards = best.rows.map((b, i) => mtnCard(b.id, b, i)), was = $("best-list").querySelector("details")?.open;
+  $("best-list").innerHTML = `<div class="board many four">${cards.slice(0, 4).join("")}</div><details class="more"${was ? " open" : ""}><summary><span>The other ${cards.length - 4}</span></summary><div class="board many">${cards.slice(4).join("")}</div></details>`;
+}
+async function runBest(quiet) {
+  const q = $("best-from").value.trim(); if (!q) return;
+  $("best-go").disabled = true; if (!quiet) say2("Working out your drive to all 13…".replace("13", order.length));
+  try {
+    const saved = JSON.parse(store.get("mtc_geo") || "null"), me = saved?.q === q ? saved.me : await geocode(q);
+    store.set("mtc_geo", JSON.stringify({ q, me })); store.set("stc_address", q); store.set("mtc_best", "1");
+    if (!$("address").value) $("address").value = q;
+    best = { minutes: await driveTimes(me), rows: [] }; rerank(); say2("");
+  } catch (e) { say2(quiet ? "" : e.message || "Something went wrong. Try again.", true); } finally { $("best-go").disabled = false; }
+}
+
+// ---------- Live 3D mountain ----------
+const peak = { it: null, trails: {}, off: false, job: 0 };
+const noPeak = () => { peak.off = true; $("hero").classList.remove("has-peak"); $("peak-bar").hidden = true; $("peak-tags").replaceChildren(); };
+/** The saved lifts and runs. Until the monthly job has added the runs, the visitor's browser asks OpenStreetMap once. */
+async function trailsFor(id) {
+  if (peak.trails[id]) return peak.trails[id];
+  const t = await getJson(`mountains/trails/${id}.json`);
+  if (!t.runs) {
+    const kept = JSON.parse(store.get(`mtc_runs_${id}`) || "null");
+    t.runs = kept || []; if (!kept) moreRuns(id, t);
+  }
+  return (peak.trails[id] = t);
+}
+async function moreRuns(id, t) {
+  const x = mountains[id], S = { novice: "n", easy: "e", intermediate: "i", advanced: "d", expert: "x", freeride: "x", extreme: "x" };
+  try {
+    const j = await getJson("https://overpass-api.de/api/interpreter", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "data=" + encodeURIComponent(`[out:json][timeout:25];way["piste:type"="downhill"](around:${x.trailRadius || 4800},${x.center.join(",")});out geom tags;`), signal: AbortSignal.timeout(28000) });
+    t.runs = j.elements.filter((e) => e.tags.area !== "yes" && e.geometry).map((e) => [S[e.tags["piste:difficulty"]] || "u", e.geometry.filter((_, i, a) => i % 2 === 0 || i === a.length - 1).map((p) => [+p.lat.toFixed(5), +p.lon.toFixed(5)])]);
+    store.set(`mtc_runs_${id}`, JSON.stringify(t.runs)); if (m.id === id) renderPeak();
+  } catch { /* the mountain still shows its lifts */ }
+}
+async function renderPeak() {
+  if (peak.off || !live) return;
+  const id = m.id, job = ++peak.job, x = m;
+  try {
+    const small = innerWidth < 760;
+    const [mod, t] = await Promise.all([import("./peak3d.js"), trailsFor(id)]); if (job !== peak.job) return;
+    if (!t.lifts.length) { $("hero").classList.remove("has-peak"); $("peak-bar").hidden = true; return; } // a new mountain gets its lifts from the refresh job
+    peak.it ??= mod.createPeak($("peak"), $("peak-tags"), { calm: calm.matches, small });
+    const r = D().report, list = (r?.areas || []).flatMap((a) => a.lifts), st = L10.liftState(r), idle = !list.length || st.kind === "after" || st.kind === "old", hit = L10.matchLifts(t.lifts, list), p = D().power;
+    const state = (s) => (/^(open|scheduled)$/i.test(s) ? "open" : /hold|delay/i.test(s) ? "hold" : "closed");
+    const lifts = t.lifts.map((l, i) => ({ ...l, label: hit[i]?.name, state: hit[i] && !idle ? state(hit[i].status) : "idle" }));
+    const dark = p?.state === "out" && !x.power.own ? p.outages.map((o) => ({ ...o, label: `Power out${o.since ? ` since ${L10.sinceText(o.since)}` : ""}` })) : [];
+    $("hero").classList.add("peak-wait");
+    const ok = await peak.it.show({ id, lifts, runs: t.runs, power: dark, places: x.destinations.length > 1 ? x.destinations.map((d) => ({ name: d.name.replace(/ (base area|Resort)$/i, ""), lat: d.lat, lon: d.lon })) : [] });
+    if (!ok || job !== peak.job) return;
+    $("hero").classList.remove("peak-wait"); $("hero").classList.add("has-peak"); $("peak-bar").hidden = false;
+    const n = (k) => lifts.filter((l) => l.state === k).length, seen = n("open") + n("hold") + n("closed");
+    $("peak-bar").querySelector('[data-peak="power"]').hidden = !dark.length;
+    $("peak-note").innerHTML = seen ? [["open", "running"], ["hold", "on hold"], ["closed", "closed"]].filter(([k]) => n(k)).map(([k, w]) => `<span class="key ${k}">${n(k)} ${r.mode === "plan" && k === "open" ? "planned today" : w}</span>`).join("") + `${list.length > seen ? `<span>${list.length - seen} not on the map</span>` : ""}<span class="turn">Drag to turn</span>` : `<span class="key idle">${st.kind === "after" ? "Lifts not running at this hour" : `${esc(x.short[0].toUpperCase() + x.short.slice(1))} doesn’t post each lift’s status`}</span><span class="turn">Drag to turn</span>`;
+    $("peak").setAttribute("aria-label", `3D map of ${x.resort}. ${seen ? `On the map: ${n("open")} lifts running, ${n("hold")} on hold, ${n("closed")} closed.` : ""} ${dark.length ? "The outage area is shaded." : ""} Use the arrow keys to turn it.`);
+  } catch (e) { console.warn("3D view:", e.message); if (job === peak.job) { if (peak.it) { $("hero").classList.remove("has-peak", "peak-wait"); $("peak-bar").hidden = true; $("peak-tags").replaceChildren(); } else noPeak(); } }
+}
+
+// ---------- Phone alerts ----------
+function openAlerts() {
+  const a = site.alerts, topic = `${a.prefix}-${m.id}`, host = a.server.replace(/^https?:\/\//, "");
+  $("alert-h").textContent = `Phone alerts for ${m.resort}`; $("alert-what").textContent = `Get a message when something changes at ${m.short}. Repeat this for any other mountain you follow.`;
+  $("alert-topic").textContent = topic; $("alert-app").href = `ntfy://${host}/${topic}?display=${encodeURIComponent(m.resort)}`; $("alert-app").hidden = !/android/i.test(navigator.userAgent); $("alert-web").href = `${a.server}/${topic}`; $("alert-copy").textContent = "Copy";
+  $("alert-box").showModal();
+}
+
 // ---------- Choose a mountain ----------
-function renderLive() { renderBoard(); renderReport(); renderVerdict(); renderPass(); renderResortCams(); renderEssentials(); snowfall(); }
+function renderLive() { renderBoard(); if (best) rerank(); mapPower(); renderPeak(); renderReport(); renderVerdict(); renderPass(); renderResortCams(); renderEssentials(); snowfall(); }
 function choose(id, push = true) {
   const had = Boolean(trip);
   m = mountains[id]; area = null; planTomorrow = false;
@@ -478,7 +616,7 @@ function choose(id, push = true) {
   store.set("mtc_mountain", id);
   $("destination").innerHTML = m.destinations.map((d) => `<option value="${d.id}" ${d.id === (store.get(`mtc_dest_${id}`) || m.defaultDest) ? "selected" : ""}>${esc(d.name)}</option>`).join("");
   area = $("destination").value;
-  renderHead(); drawRidges(); clearTrip(); mapMountain(); renderWeather(); if (live) renderLive(); else renderBoard();
+  renderHead(); drawRidges(); $("hero").classList.remove("has-peak"); $("peak-tags").replaceChildren(); clearTrip(); mapMountain(); renderWeather(); if (live) { renderLive(); mapPower(); } else renderBoard();
   if (had) runTrip(); // keep the same address when comparing mountains
 }
 async function loadLive() {
@@ -491,9 +629,22 @@ async function init() {
   $("repo").href = site.site.repo;
   $("address").value = store.get("stc_address") || ""; $("buffer").value = store.get("stc_buffer_min") || "20"; $("arrive").value = L10.suggestArrive().value;
   const asked = new URLSearchParams(location.search).get("m"), saved = store.get("mtc_mountain");
+  $("best-style").innerHTML = Object.entries(L10.STYLES).map(([k, s]) => `<option value="${k}">${esc(s.name)}</option>`).join("");
+  $("best-from").value = $("address").value; $("best-awd").checked = store.get("mtc_best_awd") === "1";
+  for (const k of ["style", "max"]) { const v = store.get(`mtc_best_${k}`); if (v && [...$(`best-${k}`).options].some((o) => o.value === v)) $(`best-${k}`).value = v; }
   m = mountains[site.default]; initMap();
   choose(mountains[asked] ? asked : mountains[saved] ? saved : site.default, false);
-  $("board").addEventListener("click", (e) => { const a = e.target.closest("[data-m]"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); if (a.dataset.m !== m.id) { choose(a.dataset.m); document.querySelector(`[data-m="${m.id}"]`)?.focus({ preventScroll: true }); } });
+  $("mtn-switch").addEventListener("change", (e) => choose(e.target.value));
+  $("best-form").addEventListener("submit", (e) => { e.preventDefault(); runBest(); });
+  for (const k of ["style", "max", "awd"]) $(`best-${k}`).addEventListener("change", (e) => { store.set(`mtc_best_${k}`, k === "awd" ? (e.target.checked ? "1" : "") : e.target.value); rerank(); });
+  $("best-clear").addEventListener("click", () => { best = null; store.set("mtc_best", ""); $("best-pick").hidden = $("best-clear").hidden = true; $("best-list").replaceChildren(); });
+  $("best-pick").addEventListener("click", (e) => { const b = e.target.closest("[data-pick]"); if (b) { choose(b.dataset.pick); scrollTo({ top: 0 }); } });
+  $("peak-bar").addEventListener("click", (e) => { const b = e.target.closest("[data-peak]"); if (!b) return; const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on); peak.it?.layer(b.dataset.peak, on); });
+  $("quick").addEventListener("click", (e) => { if (e.target.closest("#alert-open")) openAlerts(); });
+  $("alert-close").addEventListener("click", () => $("alert-box").close());
+  $("alert-copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("alert-topic").textContent); $("alert-copy").textContent = "Copied"; } catch { getSelection().selectAllChildren($("alert-topic")); } });
+  $("top-open").addEventListener("click", openTop); $("top-close").addEventListener("click", () => $("top-box").close());
+  document.querySelector("main").addEventListener("click", (e) => { const a = e.target.closest("[data-m]"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); if (a.dataset.m !== m.id) choose(a.dataset.m); $("more").open = false; scrollTo({ top: 0 }); $("mtn-name").focus({ preventScroll: true }); });
   addEventListener("popstate", () => { const id = new URLSearchParams(location.search).get("m"); choose(mountains[id] ? id : site.default, false); });
   $("trip-form").addEventListener("submit", (e) => { e.preventDefault(); store.set("stc_address", $("address").value.trim()); store.set(`mtc_dest_${m.id}`, $("destination").value); runTrip(); });
   $("destination").addEventListener("change", (e) => { area = e.target.value; if (live) renderReport(); });
@@ -504,6 +655,7 @@ async function init() {
   $("ribbon").addEventListener("click", (e) => { const b = e.target.closest("[data-ride]"); if (b) { stopRide(); showRide(+b.dataset.ride); } });
   let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(snowfall, 200); });
   await loadLive();
+  if (store.get("mtc_best") === "1" && store.get("mtc_geo")) runBest(true);
   setInterval(loadLive, 5 * 60000);
 }
 init().catch((e) => { console.error(e); $("mtn-name").textContent = "The page couldn’t load"; $("mtn-sub").innerHTML = `Refresh to try again, or use the ${ext("https://wsdot.com/travel/real-time/mountainpasses", "WSDOT pass reports")}.`; });

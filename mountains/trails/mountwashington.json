@@ -1,0 +1,12 @@
+{"checked":"2026-12-24","lifts":[
+{"name": "Sunrise Quad", "type": "chair", "from": [49.73594, -125.294], "to": [49.74622, -125.28712]},
+{"name": "Eagle Express", "type": "chair", "from": [49.74191, -125.30383], "to": [49.75245, -125.29623]},
+{"name": "Whiskey Jack Chair", "type": "chair", "from": [49.74161, -125.30317], "to": [49.74942, -125.29456]},
+{"name": "Tube Carpet", "type": "tow", "from": [49.74108, -125.30646], "to": [49.74095, -125.30469]},
+{"name": "Hawk Express", "type": "chair", "from": [49.74112, -125.31137], "to": [49.75202, -125.3016]},
+{"name": "Boomerang", "type": "chair", "from": [49.75515, -125.30464], "to": [49.76345, -125.29375]},
+{"name": "Upper", "type": "tow", "from": [49.74352, -125.30686], "to": [49.74471, -125.30494]},
+{"name": "Mid", "type": "tow", "from": [49.74247, -125.30889], "to": [49.74359, -125.30712]},
+{"name": "Lower", "type": "tow", "from": [49.74135, -125.31066], "to": [49.74237, -125.30904]},
+{"name": "Teaching Carpet", "type": "tow", "from": [49.74158, -125.30621], "to": [49.74164, -125.30499]}
+],"runs":null}

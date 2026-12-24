@@ -88,15 +88,6 @@
     "webcams": null
   },
   "corridor": null,
-  "utilities": [
-    {
-      "id": "pse",
-      "name": "Puget Sound Energy",
-      "short": "PSE",
-      "url": "https://www.pse.com/outage/outage-map",
-      "live": true
-    }
-  ],
   "webcams": {
     "credit": "Mt. Baker Ski Area",
     "cams": [],
@@ -154,5 +145,9 @@
       "link": "Buy a Sno-Park permit"
     }
   ],
-  "gasNote": "the Bellingham and Deming area"
+  "gasNote": "the Bellingham and Deming area",
+  "power": {
+    "utility": "pse",
+    "own": "Power lines don’t reach the ski area. It runs on its own generators."
+  }
 }

@@ -26,6 +26,14 @@ export function duration(min) {
 }
 
 // ---------- Geometry ----------
+/** Reads a standard encoded polyline: ski runs, and the outage shapes Avista posts. */
+export function polyline(s) {
+  const out = []; let i = 0, lat = 0, lon = 0;
+  const next = () => { let r = 0, shift = 0, b; do { b = s.charCodeAt(i++) - 63; r |= (b & 31) << shift; shift += 5; } while (b >= 32); return r & 1 ? ~(r >> 1) : r >> 1; };
+  while (i < s.length) { lat += next(); lon += next(); out.push([lat / 1e5, lon / 1e5]); }
+  return out;
+}
+
 export function miles(aLon, aLat, bLon, bLat) {
   const t = Math.PI / 180;
   const s = Math.sin(((bLat - aLat) * t) / 2) ** 2 + Math.cos(aLat * t) * Math.cos(bLat * t) * Math.sin(((bLon - aLon) * t) / 2) ** 2;
@@ -101,6 +109,44 @@ export function worstRestriction(pass) {
 /** Used only when the closure check is missing: these passes are normally shut from mid-November into May. */
 export const closedSeason = (now = new Date()) => { const { m, d } = pacific(now); return m === 12 || m <= 4 || (m === 11 && d >= 15) || (m === 5 && d <= 15); };
 
+// ---------- Power ----------
+const inside = (lat, lon, ring) => { let hit = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, b] = ring[i], [c, d] = ring[j]; if (b > lon !== d > lon && lat < ((c - a) * (lon - b)) / (d - b) + a) hit = !hit; } return hit; };
+/** Outages at or near the lifts. points: base areas and lift ends as [lat, lon]. "unknown" when the local utility didn't answer. */
+export function powerAt(points, outages, answered = true) {
+  const near = (outages || []).map((o) => {
+    const covers = Boolean(o.poly) && points.some(([la, lo]) => inside(la, lo, o.poly));
+    return { ...o, miles: covers ? 0 : +Math.min(...points.map(([la, lo]) => miles(lo, la, o.lon, o.lat))).toFixed(1) };
+  }).filter((o) => o.miles <= 5);
+  const at = near.filter((o) => o.miles <= 0.4).sort((a, b) => b.customers - a.customers), by = near.filter((o) => o.miles > 0.4).sort((a, b) => a.miles - b.miles);
+  const state = at.length ? "out" : !answered ? "unknown" : by.length ? "near" : "none", list = at.length ? at : by;
+  return { state, customers: list.reduce((n, o) => n + o.customers, 0), outages: list.slice(0, 3) };
+}
+/** One line about the power at the lifts. It never says an outage closed them: the utility and the resort don't tell us that. */
+export function powerLine(p, utilities = {}) {
+  const o = p?.outages?.[0], who = utilities[o?.utility]?.short || "the utility";
+  if (!o) return null;
+  const n = `${p.customers.toLocaleString("en-US")} customer${p.customers === 1 ? "" : "s"}`, since = o.since ? `, since ${sinceText(o.since)}` : "";
+  return p.state === "out" ? `Power out at the lifts: ${n}${since} (${who})` : `Power out ${o.miles} miles away: ${n}${since} (${who})`;
+}
+export function sinceText(v, now = new Date()) { const a = pacific(new Date(v)), b = pacific(now); return a.d === b.d && a.m === b.m ? clock(new Date(v)) : stamp(v); }
+
+// ---------- Matching map lifts to the resort's list ----------
+const NUM = { "7th": "seventh", st: "saint" }, NOISE = /^(express|exp|quad|chair|chairlift|lift|high|speed|pack|double|carpet|conveyor|magic|rope|tow|handle|the|hs)$/;
+const words = (n) => { const w = String(n || "").toLowerCase().replace(/\(.*?\)|\b(6|six)[ -]?pack\b/g, " ").replace(/['’.]/g, "").split(/[^a-z0-9]+/).filter(Boolean).map((x) => NUM[x] || x); const k = w.filter((x) => !NOISE.test(x)); return k.length > 1 && /^\d$/.test(k.at(-1)) && /#/.test(n) ? k.slice(0, -1) : k; };
+const close1 = (a, b) => { if (a === b) return true; if (Math.min(a.length, b.length) < 6 || Math.abs(a.length - b.length) > 1) return false; let i = 0; while (i < a.length && a[i] === b[i]) i++; return a.slice(i + (a.length >= b.length)) === b.slice(i + (b.length >= a.length)); };
+/** Returns the live status for each map lift, or null where the resort doesn't list it. */
+export function matchLifts(mapLifts, listed) {
+  const left = listed.map((l) => ({ ...l, w: words(l.name) })), out = mapLifts.map(() => null);
+  const W = mapLifts.map((l) => words(l.name));
+  const pass = (same) => W.forEach((w, i) => { if (out[i] || !w.length) return; const hit = left.filter((l) => !l.used && l.w.length && same(w, l.w)); if (hit.length === 1) { hit[0].used = true; out[i] = { name: hit[0].name, status: hit[0].status }; } });
+  const flat = (n) => String(n || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); // "Central Express" before "Central Carpet"
+  mapLifts.forEach((l, i) => { const hit = flat(l.name) && left.find((x) => !x.used && flat(x.name) === flat(l.name)); if (hit) { hit.used = true; out[i] = { name: hit.name, status: hit.status }; } });
+  pass((a, b) => a.join(" ") === b.join(" "));
+  pass((a, b) => close1(a.join(""), b.join("")));
+  pass((a, b) => a.every((x) => b.includes(x)) || b.every((x) => a.includes(x)));
+  return out;
+}
+
 // ---------- Lifts and snow ----------
 /** Is a resort's own date stamp today, Pacific time? null when it gives no date we can read. */
 export function isToday(text, now = new Date()) {
@@ -174,6 +220,8 @@ export function verdict(m, live, now = new Date()) {
   const snow = newSnow(d.report, now);
   if (snow > 0) add("snow", `${+snow.toFixed(1)}" new in 24 hours`);
   if (pass?.temperatureF != null) add("temp", `${pass.temperatureF}°F on the road`);
+  const pw = d.power, dark = pw?.state === "out";
+  if (dark && !m.power?.own) add("bolt", powerLine(pw, live.utilities), pw.customers >= 10 || lifts.kind === "none" ? 1 : 0);
   if (nwac?.level >= 3) add("avy", `Avalanche danger ${nwac.danger} (${nwac.level}/5), backcountry`, nwac.level >= 4 ? 1 : 0);
 
   const V = [
@@ -183,6 +231,7 @@ export function verdict(m, live, now = new Date()) {
   ][sev];
   if (!m.pass && sev === 1) V.line = `WSDOT doesn’t report conditions on ${m.road.label}, so check the forecast and alerts below, and carry chains.`;
   if (sev === 1 && lifts.kind === "none") V.line = `${m.short[0].toUpperCase() + m.short.slice(1)} isn’t running lifts right now. Check that it’s open before you drive.`;
+  if (sev === 1 && lifts.kind === "none" && dark && !m.power?.own) V.line = `${m.short[0].toUpperCase() + m.short.slice(1)} isn’t running lifts right now, and the power is out there. We can’t confirm that one caused the other, so check with the resort before you drive.`;
   if (age == null || age > STALE_MIN) {
     return { cls: "stale", word: "Check first", line: `The saved conditions are ${age == null ? "missing a time" : `about ${duration(age)} old`}. The last call was ${V.word}. Check the official ${who} report before driving.`, reasons, age };
   }
@@ -259,4 +308,82 @@ export function leaveBy({ arrive, hi, buffer, tomorrow, now = new Date() }) {
   if (today <= now) { const n = new Date(Date.UTC(p.y, p.m - 1, p.d + 1)); at = pacificToDate(n.getUTCFullYear(), n.getUTCMonth() + 1, n.getUTCDate(), hh, mm); }
   const leave = new Date(at - (hi + buffer) * 60000);
   return { state: leave <= now ? "late" : "ok", arrive: at, leave, eta: new Date(+now + (hi + buffer) * 60000), day: at === today ? "today" : "tomorrow" };
+}
+
+// ---------- My top 4 ----------
+/** The visitor's own four, topped up from the usual four when one is missing or no longer on the site. */
+export const topFour = (saved, usual, order) => [...new Set([...(Array.isArray(saved) ? saved : []), ...usual, ...order])].filter((id) => order.includes(id)).slice(0, 4);
+/** Puts a mountain in a spot. If it already had one, the two trade places. */
+export function setSpot(top, spot, id) { const out = [...top], had = top.indexOf(id); if (had >= 0) out[had] = top[spot]; out[spot] = id; return out; }
+
+// ---------- Best mountain for me ----------
+/** Drive minutes that stay off closed passes, from one table of times between every point.
+ *  minutes[i][j] by point; points: { start, mountain ids, closure ids, detours: { "lat,lon": index } } as row numbers. */
+export function openDrive(t, from, to, shut, detours) {
+  const uses = (a, b) => shut.some((c) => t[a][c] != null && t[c][b] != null && t[a][c] + t[c][b] - t[a][b] < 1.5); // the quickest way runs through it
+  if (t[from][to] == null) return null;
+  if (!uses(from, to)) return { min: t[from][to], detour: false };
+  let best = null;
+  for (const via of detours) {
+    const stops = [from, ...via, to]; let sum = 0, ok = true;
+    for (let i = 1; i < stops.length && ok; i++) { const leg = t[stops[i - 1]][stops[i]]; if (leg == null || uses(stops[i - 1], stops[i])) ok = false; else sum += leg; }
+    if (ok && (best == null || sum < best)) best = sum;
+  }
+  return best == null ? null : { min: best, detour: true };
+}
+export const STYLES = {
+  balanced: { name: "A bit of everything", snow: 1, road: 1, drive: 1, open: 1 },
+  powder: { name: "Fresh snow", snow: 3, road: 0.5, drive: 0.5, open: 0.7 },
+  roads: { name: "Easy roads", snow: 0.5, road: 3, drive: 0.7, open: 0.7 },
+  close: { name: "A short drive", snow: 0.5, road: 0.8, drive: 3, open: 0.7 },
+};
+/** Ranks the mountains on today's numbers. Every place says why, and what we couldn't see counts as unknown, not as zero. */
+export function rank({ mountains, live, minutes, style = "balanced", maxMin = 180, awd = false, now = new Date() }) {
+  const w = STYLES[style] || STYLES.balanced, evening = pacific(now).min >= LIFT_DAY[1];
+  const rows = mountains.map((m) => {
+    const d = live?.mountains?.[m.id] || {}, r = worstRestriction(d.pass), lifts = liftState(d.report, now), snow = newSnow(d.report, now), t = minutes[m.id], why = [];
+    const open = d.report?.liftsTotal ? d.report.liftsOpen / d.report.liftsTotal : d.report?.trailsTotal ? d.report.trailsOpen / d.report.trailsTotal : null;
+    const road = !m.pass || !d.pass ? 0.65 : { closed: 0, "chains-all": 0.25, chains: awd ? 0.8 : 0.5, traction: awd ? 0.92 : 0.8, advised: 0.95 }[r.level] ?? 1;
+    const dark = d.power?.state === "out" && !m.power?.own && d.power.customers >= 10;
+    let out = null;
+    if (!t) out = "No drive time found";
+    else if (r.level === "closed") out = "Road closed";
+    else if (verdict(m, live, now).cls === "nogo") out = "No-go right now";
+    else if (lifts.kind === "none") out = dark ? "No lifts, and the power is out" : lifts.text;
+    else if (t.min > maxMin) out = `${duration(t.min)} away`;
+    if (snow > 0) why.push(`${+snow.toFixed(1)}" new`); else if (snow == null) why.push("new snow not posted");
+    if (lifts.kind !== "after" || !evening) why.push(lifts.text.replace("Lift status on resort site", "lifts not posted").replace(/^Open /, "open "));
+    if (m.pass && d.pass) why.push({ chains: awd ? "chains required, but not for your AWD" : "chains required unless you have AWD", "chains-all": "chains required on every vehicle", traction: r.short.toLowerCase(), advised: "traction tires advised" }[r.level] || "no road restrictions"); else why.push("no official road report");
+    if (dark) why.push("power out at the lifts");
+    const parts = { snow: Math.min(1, (snow ?? 2) / 12), road, drive: t ? Math.max(0, 1 - t.min / Math.max(maxMin, t.min)) : 0, open: open ?? 0.5 };
+    const total = w.snow + w.road + w.drive + w.open;
+    const score = ((w.snow * parts.snow + w.road * parts.road + w.drive * parts.drive + w.open * parts.open) / total) * (dark ? 0.75 : 1) * (lifts.kind === "unknown" || lifts.kind === "old" ? 0.85 : 1);
+    return { id: m.id, out, score: Math.round(score * 100), min: t?.min ?? null, detour: Boolean(t?.detour), ferry: Boolean(t?.ferry), why };
+  });
+  return rows.sort((a, b) => Boolean(a.out) - Boolean(b.out) || (a.out ? (a.min ?? 1e9) - (b.min ?? 1e9) : b.score - a.score || a.min - b.min));
+}
+
+// ---------- Phone alerts: only what changed since the last message ----------
+export function snapshot(m, live, now = new Date()) {
+  const d = live?.mountains?.[m.id] || {}, r = worstRestriction(d.pass), lifts = liftState(d.report, now), snow = newSnow(d.report, now), p = pacific(now);
+  return {
+    road: d.pass && r.level ? r.level : null,
+    lifts: lifts.kind === "open" ? "open" : lifts.kind === "none" ? "none" : null,
+    power: !d.power || d.power.state === "unknown" || m.power?.own ? null : d.power.state === "out" && d.power.customers >= 10 ? "out" : "ok",
+    snow: snow >= 6 ? `${p.y}-${p.m}-${p.d}` : null,
+  };
+}
+export function changes(m, was, live, now = new Date()) {
+  const is = snapshot(m, live, now), d = live?.mountains?.[m.id] || {}, out = [], r = worstRestriction(d.pass);
+  const strict = (x) => RANK.indexOf(x);
+  if (was?.road && is.road && was.road !== is.road) {
+    if (is.road === "closed") out.push({ tag: "no_entry", urgent: true, text: `${m.road.label} is closed or travel isn’t advised.` });
+    else if (was.road === "closed") out.push({ tag: "white_check_mark", text: `${m.road.label} is open again: ${r.short}.` });
+    else if (strict(is.road) >= 3 || strict(was.road) >= 3) out.push({ tag: strict(is.road) > strict(was.road) ? "chains" : "white_check_mark", text: `${m.road.label}: ${r.short}.` });
+  }
+  if (was?.power && is.power && was.power !== is.power) out.push(is.power === "out" ? { tag: "zap", urgent: true, text: `${powerLine(d.power, live.utilities)}.` } : { tag: "bulb", text: "The power outage at the lifts is no longer listed." });
+  if (was?.lifts && is.lifts && was.lifts !== is.lifts) out.push(is.lifts === "open" ? { tag: "aerial_tramway", text: `Lifts are running: ${liftState(d.report, now).text}.` } : { tag: "octagonal_sign", urgent: true, text: `${liftState(d.report, now).text}.` });
+  if (is.snow && was && was.snow !== is.snow) out.push({ tag: "snowflake", text: `${+newSnow(d.report, now).toFixed(1)}" of new snow in 24 hours.` });
+  // A value we couldn't read keeps the last known one, so a gap in the data never looks like news.
+  return { now: { road: is.road ?? was?.road ?? null, lifts: is.lifts ?? was?.lifts ?? null, power: is.power ?? was?.power ?? null, snow: is.snow ?? was?.snow ?? null }, events: out };
 }

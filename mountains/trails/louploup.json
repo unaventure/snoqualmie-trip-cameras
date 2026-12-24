@@ -1,0 +1,5 @@
+{"checked":"2026-12-24","lifts":[
+{"name": "Quad Chairlift", "type": "chair", "from": [48.39332, -119.9111], "to": [48.38861, -119.92471]},
+{"name": "Junior Poma", "type": "tow", "from": [48.39411, -119.91243], "to": [48.39266, -119.91569]},
+{"name": "Peanut Tow", "type": "tow", "from": [48.39338, -119.91066], "to": [48.39407, -119.91081]}
+],"runs":null}
