@@ -1,6 +1,13 @@
-{"checked":"2026-12-24","lifts":[
-{"name": "Big Tow", "type": "tow", "from": [47.61471, -120.66904], "to": [47.61402, -120.67249]},
-{"name": "Tubing Rope Tow", "type": "tow", "from": [47.61405, -120.66894], "to": [47.61359, -120.66987]},
-{"name": "Little Tow", "type": "tow", "from": [47.61418, -120.66778], "to": [47.61445, -120.66661]},
-{"name": null, "type": "carpet", "from": [47.61435, -120.66817], "to": [47.61441, -120.66846]}
-],"runs":null}
+{"checked":"2026-12-25","lifts":[
+{"name":"Big Tow","type":"tow","from":[47.6147,-120.66905],"to":[47.61403,-120.67247]},
+{"name":"Tubing Rope Tow","type":"tow","from":[47.61406,-120.66894],"to":[47.61358,-120.66987]},
+{"name":"Little Tow","type":"tow","from":[47.61417,-120.66778],"to":[47.61443,-120.66661]},
+{"name":null,"type":"carpet","from":[47.61435,-120.66817],"to":[47.61441,-120.66844]}
+],"runs":[
+["u","urraH|yo_Vl@qE?sFqAaEaBc@"],
+["u","ktraHpqo_VZkA{@qI"],
+["u","kuraHrdo_V@kDf@sA"],
+["u","euraHhun_VBjDn@|@"],
+["u","mtraHj|n_V?n@Gd@"],
+["u","auraHv`o_VGECO"]
+]}
